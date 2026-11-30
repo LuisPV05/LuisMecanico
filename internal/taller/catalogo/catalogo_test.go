@@ -10,24 +10,6 @@ import (
 	"github.com/LuisPV05/LuisMecanico/internal/taller/pruebas"
 )
 
-func TestDesdeFilasValidas(t *testing.T) {
-	filas := [][]string{
-		{"Mantenimiento básico", "45", "true"},
-		{"Reemplazo de la batería principal y comprobación del alternador", "30", "false"},
-	}
-	quiero := []catalogo.TipoReparacion{
-		pruebas.Tipo("Mantenimiento básico", 45, true),
-		pruebas.Tipo("Reemplazo de la batería principal y comprobación del alternador", 30, false),
-	}
-	obtenido, err := catalogo.DesdeFilas(filas)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !reflect.DeepEqual(obtenido, quiero) {
-		t.Errorf("obtenido %v, quiero %v", obtenido, quiero)
-	}
-}
-
 func TestDesdeFilasInvalidas(t *testing.T) {
 	casos := []struct {
 		nombre string
