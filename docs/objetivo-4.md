@@ -11,7 +11,6 @@ Aceptación:
 - Dependencias nuevas que añade a `go.mod` y `go.sum`.
 - Coste: tiempo de descarga y compilación, y sobrecarga en la ejecución frente a usar `testing` solo.
 - Permite comprobar errores con `errors.Is` y comparar structs y `time.Time`.
-- No escribe ficheros junto a los fuentes (lo exige el objetivo 5).
 
 ### Opciones
 
