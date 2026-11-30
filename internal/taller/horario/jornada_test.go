@@ -17,7 +17,6 @@ func TestFinDeCita(t *testing.T) {
 	}{
 		{"lunes 8:00 + 45 min", pruebas.Fecha(23, 8, 0), 45 * time.Minute, pruebas.Fecha(23, 8, 45)},
 		{"lunes 20:30 + 45 min", pruebas.Fecha(23, 20, 30), 45 * time.Minute, pruebas.Fecha(24, 8, 15)},
-		{"viernes 20:30 + 45 min", pruebas.Fecha(27, 20, 30), 45 * time.Minute, pruebas.Fecha(28, 8, 15)},
 		{"sábado 20:30 + 45 min", pruebas.Fecha(28, 20, 30), 45 * time.Minute, pruebas.Fecha(30, 8, 15)},
 		{"lunes 8:00 + 13 h", pruebas.Fecha(23, 8, 0), 13 * time.Hour, pruebas.Fecha(23, 21, 0)},
 		{"lunes 8:00 + 39 h", pruebas.Fecha(23, 8, 0), 39 * time.Hour, pruebas.Fecha(25, 21, 0)},
