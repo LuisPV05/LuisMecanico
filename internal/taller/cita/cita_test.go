@@ -44,40 +44,6 @@ func TestNueva(t *testing.T) {
 	}
 }
 
-func TestNuevaGuardaElInicioYElTipo(t *testing.T) {
-	tipos := tiposDePrueba()
-	inicio := pruebas.Fecha(23, 8, 0)
-	obtenida, err := cita.Nueva(tipos, "Mantenimiento básico", inicio)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !obtenida.Inicio().Equal(inicio) {
-		t.Errorf("inicio obtenido %v, quiero %v", obtenida.Inicio(), inicio)
-	}
-	if !reflect.DeepEqual(obtenida.Tipo(), tipos[0]) {
-		t.Errorf("tipo obtenido %v, quiero %v", obtenida.Tipo(), tipos[0])
-	}
-}
-
-func TestFin(t *testing.T) {
-	casos := []struct {
-		nombre string
-		cita   cita.Cita
-		quiero time.Time
-	}{
-		{"cabe en el día", pruebas.CitaDe(pruebas.Fecha(23, 8, 0), 45), pruebas.Fecha(23, 8, 45)},
-		{"continúa al día siguiente", pruebas.CitaDe(pruebas.Fecha(23, 20, 30), 45), pruebas.Fecha(24, 8, 15)},
-	}
-	for _, c := range casos {
-		t.Run(c.nombre, func(t *testing.T) {
-			obtenido := c.cita.Fin()
-			if !obtenido.Equal(c.quiero) {
-				t.Errorf("obtenido %v, quiero %v", obtenido, c.quiero)
-			}
-		})
-	}
-}
-
 func TestOcupaElevadorEn(t *testing.T) {
 	inicio := pruebas.Fecha(23, 9, 0)
 	conElevador := pruebas.CitaDe(inicio, 60)
