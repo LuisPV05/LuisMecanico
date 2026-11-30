@@ -108,7 +108,7 @@ Linux (contenedor `golang:latest`, Go 1.27), rama `Objetivo-4`, golangci-lint v2
 ![Medidas de F.I.R.S.T.](../media/first-medidas.png)
 
 - Complejidad, longitud de función y duplicados: `0 issues`.
-- Longitud de fichero: el mayor es `cita/cita_test.go` con 134 líneas (16 ficheros `.go`, 890 líneas).
+- Longitud de fichero: en esta medida el mayor tenía 134 líneas; `just calidad` falla si algún fichero pasa de 300.
 - Independientes: 10 de 10 en `ok` con `-shuffle=on`.
 - Repetibles: 2 de 2 en `ok`; `grep` sin resultados; `git status` vacío.
 - Rápidos: entre 0,003 s y 0,039 s por paquete.
