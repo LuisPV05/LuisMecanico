@@ -33,7 +33,7 @@ Un mismo test con cada opción (comparar una estructura con `time.Time` y compro
 - gomega: descarga 2,512 s, compilación 12,283 s, 12 módulos, ejecución 4,4 ± 0,6 ms.
 - shoenig/test: descarga 1,104 s, compilación 7,045 s, 2 módulos, ejecución 4,1 ± 0,7 ms.
 
-Las cuatro comprueban errores y estructuras con `time.Time` y pasan con los fuentes en solo lectura. La sobrecarga de ejecución de las tres externas (entre 1,1 y 1,6 ms) queda dentro de la desviación.
+Las cuatro comprueban errores y estructuras con `time.Time`. La sobrecarga de ejecución de las tres externas (entre 1,1 y 1,6 ms) queda dentro de la desviación.
 
 ### Decisión
 
