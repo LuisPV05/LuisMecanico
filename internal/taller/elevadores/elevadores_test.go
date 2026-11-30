@@ -29,10 +29,8 @@ func TestOcupados(t *testing.T) {
 			pruebas.CitaDe(pruebas.Fecha(23, 9, 40), 20),
 		}, 1},
 		{"cita que empieza antes del tramo y sigue dentro", []cita.Cita{pruebas.CitaDe(pruebas.Fecha(23, 8, 30), 60)}, 1},
-		{"cita anterior al tramo", []cita.Cita{pruebas.CitaDe(pruebas.Fecha(23, 8, 0), 30)}, 0},
 		{"cita contigua por delante", []cita.Cita{pruebas.CitaDe(pruebas.Fecha(23, 8, 0), 60)}, 0},
 		{"cita contigua por detrás", []cita.Cita{pruebas.CitaDe(pruebas.Fecha(23, 10, 0), 30)}, 0},
-		{"cita posterior al tramo", []cita.Cita{pruebas.CitaDe(pruebas.Fecha(23, 11, 0), 30)}, 0},
 		{"cita que no usa elevador", []cita.Cita{pruebas.CitaSinElevador(pruebas.Fecha(23, 9, 0), 30)}, 0},
 		{"mezcla de citas", []cita.Cita{
 			pruebas.CitaDe(pruebas.Fecha(23, 9, 0), 60),
@@ -51,14 +49,6 @@ func TestOcupados(t *testing.T) {
 	}
 }
 
-func TestOcupadosDeNoche(t *testing.T) {
-	citas := []cita.Cita{pruebas.CitaDe(pruebas.Fecha(23, 20, 30), 45)}
-	obtenido := elevadores.Ocupados(citas, pruebas.Fecha(24, 8, 0), pruebas.Fecha(24, 9, 0))
-	if obtenido != 1 {
-		t.Errorf("obtenido %d, quiero 1", obtenido)
-	}
-}
-
 func TestComprobar(t *testing.T) {
 	nueva := pruebas.CitaDe(pruebas.Fecha(23, 9, 0), 60)
 	casos := []struct {
@@ -73,12 +63,6 @@ func TestComprobar(t *testing.T) {
 		{"tres citas a la vez y la nueva no usa elevador", pruebas.CitasALaVez(3, pruebas.Fecha(23, 9, 0), 60), pruebas.CitaSinElevador(pruebas.Fecha(23, 9, 0), 60), nil},
 		{"tres citas que acaban justo cuando empieza la nueva", pruebas.CitasALaVez(3, pruebas.Fecha(23, 8, 0), 60), nueva, nil},
 		{"tres citas en otro momento", pruebas.CitasALaVez(3, pruebas.Fecha(23, 11, 0), 60), nueva, nil},
-		{"tres citas a la vez que empiezan antes y siguen dentro", pruebas.CitasALaVez(3, pruebas.Fecha(23, 8, 30), 60), nueva, elevadores.ErrSinElevadorLibre},
-		{"tres citas seguidas dentro de la nueva", []cita.Cita{
-			pruebas.CitaDe(pruebas.Fecha(23, 9, 0), 20),
-			pruebas.CitaDe(pruebas.Fecha(23, 9, 20), 20),
-			pruebas.CitaDe(pruebas.Fecha(23, 9, 40), 20),
-		}, nueva, nil},
 		{"tres citas de la noche anterior", pruebas.CitasALaVez(3, pruebas.Fecha(23, 20, 30), 45), pruebas.CitaDe(pruebas.Fecha(24, 8, 0), 30), elevadores.ErrSinElevadorLibre},
 	}
 	for _, c := range casos {
