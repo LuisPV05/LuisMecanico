@@ -41,3 +41,20 @@ Eliminadas por mantenimiento:
 - rancher/golang: 2022-02-23
 - circleci/golang: 2021-12-18
 - jetbrainsinfra/golang: 2019-02-11
+
+### Versión
+
+Comprobado con `docker run --rm --entrypoint go <imagen> version`, usando la etiqueta por defecto.
+
+Pasan:
+- golang (oficial): go1.27.4
+- alpinelinux/golang: go1.27.4
+- bitnami/golang: go1.27.4
+- webhippie/golang: go1.27.4
+- debian, ubuntu y alpine: no traen Go, se instala con el método oficial de go.dev
+
+Eliminadas por versión, sin etiqueta `latest` y por tanto solo se pueden usar con etiquetas de versión arbitrarias:
+- okteto/golang
+- antrea/golang
+- jelastic/golang
+- idoall/golang
