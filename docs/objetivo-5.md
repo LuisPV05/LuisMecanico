@@ -62,3 +62,32 @@ Eliminadas por versión, sin etiqueta `latest` y por tanto solo se pueden usar c
 ### Instalación de just
 
 Ninguna imagen candidata trae `just`, y `just test` es la orden del contenedor. Se instala el binario oficial de GitHub, versión 1.59.0 (la que uso en local), con la misma orden en todas las candidatas. Así la comparación no depende de la versión que ofrezca el gestor de paquetes de cada imagen. Requiere `curl` y certificados en la imagen.
+
+### Usuario y solo lectura
+
+Cada candidata se prueba con la misma preparación, hecha como root al construir:
+- Instalar `curl` y certificados con el gestor de paquetes de la imagen (`apt-get` o `apk`).
+- En las de sistema operativo, instalar Go con el método oficial: `curl -fsSL https://go.dev/dl/go1.27.4.linux-amd64.tar.gz | tar -xz -C /usr/local`, y añadir `/usr/local/go/bin` al `PATH`.
+- Instalar `just`: `curl -fsSL https://github.com/casey/just/releases/download/1.59.0/just-1.59.0-x86_64-unknown-linux-musl.tar.gz | tar -xz -C /usr/local/bin just`.
+- Variables `GOCACHE=/tmp/gocache`, `GOMODCACHE=/tmp/gomod` y `GOTOOLCHAIN=local`, para que Go no escriba en el repositorio montado ni descargue otra versión.
+- `WORKDIR /app/test`, `ENTRYPOINT []` y `CMD ["just", "test"]`.
+
+Y se ejecuta, desde la raíz del repositorio, con usuario no privilegiado y solo lectura:
+
+```
+docker run --rm -u 1001 -t -v "$(pwd)":/app/test:ro <imagen>
+```
+
+Resultado del 1 de diciembre de 2026: las ocho candidatas que pasaron mantenimiento y versión (golang, alpinelinux/golang, bitnami/golang, webhippie/golang, debian:latest, debian:stable-slim, ubuntu:latest y alpine:latest) pasan los tests de los cinco paquetes. La prueba se hizo con Docker Desktop en Windows, que no hace respetar los permisos por usuario en las carpetas montadas, aunque sí el modo solo lectura. Se repetirá en Linux al comprobar la imagen final.
+
+### Tamaño
+
+Tamaño de la imagen con Go y `just` ya instalados, según `docker images`, de menor a mayor:
+- alpine: 398 MB
+- debian:stable-slim: 518 MB
+- ubuntu: 560 MB
+- debian: 591 MB
+- alpinelinux/golang: 664 MB
+- bitnami/golang: 1,09 GB
+- webhippie/golang: 1,14 GB
+- golang (oficial): 1,31 GB
