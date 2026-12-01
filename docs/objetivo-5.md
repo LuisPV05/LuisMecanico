@@ -58,3 +58,7 @@ Eliminadas por versión, sin etiqueta `latest` y por tanto solo se pueden usar c
 - antrea/golang
 - jelastic/golang
 - idoall/golang
+
+### Instalación de just
+
+Ninguna imagen candidata trae `just`, y `just test` es la orden del contenedor. Se instala el binario oficial de GitHub, versión 1.59.0 (la que uso en local), con la misma orden en todas las candidatas. Así la comparación no depende de la versión que ofrezca el gestor de paquetes de cada imagen. Requiere `curl` y certificados en la imagen.
