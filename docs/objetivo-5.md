@@ -66,7 +66,7 @@ La imagen oficial `golang` tiene más etiquetas sin número de versión, comprob
 - `tip`, `tip-trixie`, `tip-bookworm` y `tip-alpine`: compilaciones de desarrollo, no la versión estable de Go. Eliminadas por versión.
 - `windowsservercore` y `nanoserver`: imágenes de Windows, y el contenedor se ejecuta en Linux con `-u 1001`. Eliminadas.
 - `latest`, `trixie` y `bookworm`: Debian completo. `latest` y `trixie` pesan 1,31 GB y `bookworm` 1,25 GB, así que `latest` las representa.
-- `alpine`: se prueba como candidata. Con `just` instalado pesa 399 MB y pasa los tests con `-u 1001` y solo lectura.
+- `alpine`: se prueba como candidata. Última publicación el 2026-11-16 y go1.27.4, con lo que pasa mantenimiento y versión. Con `just` instalado pesa 399 MB y pasa los tests con `-u 1001` y solo lectura.
 
 ### Instalación de just
 
@@ -130,3 +130,21 @@ Segunda ejecución, con `golang:alpine` añadida ([ejecución](https://github.co
 - golang (oficial): 9,32 s, 319 MB
 
 Los tiempos cambian de una ejecución a otra, porque dependen de la red del runner. `alpine` pasó de 2,53 s a 4,94 s. El tamaño comprimido no cambia entre ejecuciones, así que diferencias de menos de un segundo entre imágenes no son concluyentes.
+
+### Elección
+
+Elijo `golang:alpine`, la variante Alpine de la imagen oficial de Go.
+
+Cumple los cuatro criterios eliminatorios: última publicación el 2026-11-16, trae go1.27.4 (la última estable) sin etiqueta de versión, y pasa los tests con `-u 1001` y el repositorio en solo lectura.
+
+En la ordenación empata con `alpine` instalándole Go yo mismo: las dos se descargan en 80 MB (80,37 y 80,36 MB) y la diferencia de tiempo está dentro del ruido entre ejecuciones. Frente al resto gana con claridad: `debian:stable-slim` son 110 MB, las de terceros con Go ya instalado van de 165 a 262 MB y la oficial sobre Debian son 319 MB.
+
+El desempate es el mantenimiento. Con `alpine` instalando Go a mano, el Dockerfile lleva la descarga de Go con una versión fijada que tendría que subir yo cada vez que salga una nueva. Con `golang:alpine` el equipo de la imagen oficial publica la versión nueva, y el Dockerfile no lleva esa línea ni ese número.
+
+Descartadas:
+- `alpine` con Go instalado a mano: mismo tamaño que la elegida y más mantenimiento.
+- `debian:stable-slim`, `ubuntu` y `debian` con Go instalado a mano: más grandes y con el mismo mantenimiento extra.
+- `alpinelinux/golang`, `bitnami/golang` y `webhippie/golang`: de terceros y de 165 a 262 MB.
+- `golang` sobre Debian (`latest`, `trixie` y `bookworm`): de 319 MB.
+
+Cosas a tener en cuenta: Alpine usa musl en lugar de glibc, y los tests pasan porque no usan cgo. `go test -race` necesita cgo y un compilador de C, que esta imagen no trae, y `just test` no lo usa. La imagen final se volverá a medir con su Dockerfile definitivo, porque las medidas de arriba son de las imágenes de prueba.
