@@ -20,7 +20,7 @@ jobs:
       - name: Medir docker pull
         run: |
           TIMEFORMAT='%R s'
-          for etiqueta in golang alpinelinux-golang bitnami-golang webhippie-golang debian-latest debian-stable-slim ubuntu-latest alpine-latest; do
+          for etiqueta in golang golang-alpine alpinelinux-golang bitnami-golang webhippie-golang debian-latest debian-stable-slim ubuntu-latest alpine-latest; do
             imagen=luispv05/luismecanico-comparacion:$etiqueta
             echo "== $etiqueta"
             echo -n "pull: "
