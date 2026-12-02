@@ -91,3 +91,19 @@ Tamaño de la imagen con Go y `just` ya instalados, según `docker images`, de m
 - bitnami/golang: 1,09 GB
 - webhippie/golang: 1,14 GB
 - golang (oficial): 1,31 GB
+
+### Tiempo de descarga
+
+Medido el 2 de diciembre de 2026 en un runner de GitHub Actions (`ubuntu-latest`) con el workflow `.github/workflows/medir-descarga.yml`, [ejecución](https://github.com/LuisPV05/LuisMecanico/actions/runs/46868169942). Las ocho imágenes estaban subidas a un repositorio temporal de Docker Hub. Antes de medir se borran las imágenes preinstaladas del runner, y tras cada medida se borra la imagen que se acaba de descargar. Una sola medición por imagen.
+
+El tamaño de esta sección es el que da `docker image inspect` en el runner, es decir, el comprimido que se descarga, y por eso es menor que el de la sección anterior.
+
+De menor a mayor tiempo:
+- alpine: 2,53 s, 80 MB
+- debian:stable-slim: 2,57 s, 110 MB
+- ubuntu: 2,97 s, 122 MB
+- debian: 3,03 s, 132 MB
+- alpinelinux/golang: 3,86 s, 165 MB
+- golang (oficial): 5,28 s, 319 MB
+- webhippie/golang: 5,51 s, 262 MB
+- bitnami/golang: 6,41 s, 255 MB
