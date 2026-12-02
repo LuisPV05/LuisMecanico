@@ -169,3 +169,14 @@ Construir y ejecutar en local:
 docker build -t luismecanico-pruebas .
 docker run --rm -u 1001 -t -v "$(pwd)":/app/test:ro luismecanico-pruebas
 ```
+## Comprobación del contenedor
+
+Hecha el 2 de diciembre de 2026, desde la raíz del repositorio, con la orden con la que se usará la imagen. El repositorio se monta con permiso de escritura, para comprobar que los tests no escriben en él:
+
+```
+docker run --rm -u 1001 -t -v "$(pwd)":/app/test luispv05/luismecanico
+```
+
+Resultado: los tests de los cinco paquetes dan `ok`, y después `git status --short --ignored` sale vacío, así que no se ha creado ningún fichero en el repositorio, ni siquiera uno ignorado. Con el repositorio montado en solo lectura (`:ro`) también pasan.
+
+La prueba se hizo con Docker Desktop en Windows, que no hace respetar los permisos por usuario en las carpetas montadas. Se repite en Linux en el workflow que publica la imagen.
