@@ -59,6 +59,15 @@ Eliminadas por versión, sin etiqueta `latest` y por tanto solo se pueden usar c
 - jelastic/golang
 - idoall/golang
 
+### Variantes de la imagen oficial
+
+La imagen oficial `golang` tiene más etiquetas sin número de versión, comprobadas con la API de Docker Hub: `latest`, `trixie`, `bookworm`, `alpine`, `tip`, `tip-trixie`, `tip-bookworm`, `tip-alpine`, `windowsservercore` y `nanoserver`.
+
+- `tip`, `tip-trixie`, `tip-bookworm` y `tip-alpine`: compilaciones de desarrollo, no la versión estable de Go. Eliminadas por versión.
+- `windowsservercore` y `nanoserver`: imágenes de Windows, y el contenedor se ejecuta en Linux con `-u 1001`. Eliminadas.
+- `latest`, `trixie` y `bookworm`: Debian completo. `latest` y `trixie` pesan 1,31 GB y `bookworm` 1,25 GB, así que `latest` las representa.
+- `alpine`: se prueba como candidata. Con `just` instalado pesa 399 MB y pasa los tests con `-u 1001` y solo lectura.
+
 ### Instalación de just
 
 Ninguna imagen candidata trae `just`, y `just test` es la orden del contenedor. Se instala el binario oficial de GitHub, versión 1.59.0 (la que uso en local), con la misma orden en todas las candidatas. Así la comparación no depende de la versión que ofrezca el gestor de paquetes de cada imagen. Requiere `curl` y certificados en la imagen.
@@ -78,12 +87,13 @@ Y se ejecuta, desde la raíz del repositorio, con usuario no privilegiado y solo
 docker run --rm -u 1001 -t -v "$(pwd)":/app/test:ro <imagen>
 ```
 
-Resultado del 1 de diciembre de 2026: las ocho candidatas que pasaron mantenimiento y versión (golang, alpinelinux/golang, bitnami/golang, webhippie/golang, debian:latest, debian:stable-slim, ubuntu:latest y alpine:latest) pasan los tests de los cinco paquetes. La prueba se hizo con Docker Desktop en Windows, que no hace respetar los permisos por usuario en las carpetas montadas, aunque sí el modo solo lectura. Se repetirá en Linux al comprobar la imagen final.
+Resultado del 1 y 2 de diciembre de 2026: las nueve candidatas que pasaron mantenimiento y versión (golang, golang:alpine, alpinelinux/golang, bitnami/golang, webhippie/golang, debian:latest, debian:stable-slim, ubuntu:latest y alpine:latest) pasan los tests de los cinco paquetes. La prueba se hizo con Docker Desktop en Windows, que no hace respetar los permisos por usuario en las carpetas montadas, aunque sí el modo solo lectura. Se repetirá en Linux al comprobar la imagen final.
 
 ### Tamaño
 
 Tamaño de la imagen con Go y `just` ya instalados, según `docker images`, de menor a mayor:
 - alpine: 398 MB
+- golang:alpine: 399 MB
 - debian:stable-slim: 518 MB
 - ubuntu: 560 MB
 - debian: 591 MB
@@ -94,11 +104,11 @@ Tamaño de la imagen con Go y `just` ya instalados, según `docker images`, de m
 
 ### Tiempo de descarga
 
-Medido el 2 de diciembre de 2026 en un runner de GitHub Actions (`ubuntu-latest`) con el workflow `.github/workflows/medir-descarga.yml`, [ejecución](https://github.com/LuisPV05/LuisMecanico/actions/runs/46868169942). Las ocho imágenes estaban subidas a un repositorio temporal de Docker Hub. Antes de medir se borran las imágenes preinstaladas del runner, y tras cada medida se borra la imagen que se acaba de descargar. Una sola medición por imagen.
+Medido en un runner de GitHub Actions (`ubuntu-latest`) con el workflow `.github/workflows/medir-descarga.yml`. Las imágenes estaban subidas a un repositorio temporal de Docker Hub. Antes de medir se borran las imágenes preinstaladas del runner, y tras cada medida se borra la imagen que se acaba de descargar. Una sola medición por imagen y ejecución.
 
 El tamaño de esta sección es el que da `docker image inspect` en el runner, es decir, el comprimido que se descarga, y por eso es menor que el de la sección anterior.
 
-De menor a mayor tiempo:
+Primera ejecución, el 2 de diciembre de 2026 ([ejecución](https://github.com/LuisPV05/LuisMecanico/actions/runs/46868169942)), de menor a mayor tiempo:
 - alpine: 2,53 s, 80 MB
 - debian:stable-slim: 2,57 s, 110 MB
 - ubuntu: 2,97 s, 122 MB
@@ -107,3 +117,16 @@ De menor a mayor tiempo:
 - golang (oficial): 5,28 s, 319 MB
 - webhippie/golang: 5,51 s, 262 MB
 - bitnami/golang: 6,41 s, 255 MB
+
+Segunda ejecución, con `golang:alpine` añadida ([ejecución](https://github.com/LuisPV05/LuisMecanico/actions/runs/46869853392)):
+- golang:alpine: 4,47 s, 80 MB
+- alpinelinux/golang: 4,58 s, 165 MB
+- alpine: 4,94 s, 80 MB
+- debian:stable-slim: 5,26 s, 110 MB
+- ubuntu: 5,46 s, 122 MB
+- debian: 5,47 s, 132 MB
+- bitnami/golang: 8,05 s, 255 MB
+- webhippie/golang: 9,04 s, 262 MB
+- golang (oficial): 9,32 s, 319 MB
+
+Los tiempos cambian de una ejecución a otra, porque dependen de la red del runner. `alpine` pasó de 2,53 s a 4,94 s. El tamaño comprimido no cambia entre ejecuciones, así que diferencias de menos de un segundo entre imágenes no son concluyentes.
