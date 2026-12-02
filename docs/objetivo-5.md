@@ -180,3 +180,22 @@ docker run --rm -u 1001 -t -v "$(pwd)":/app/test luispv05/luismecanico
 Resultado: los tests de los cinco paquetes dan `ok`, y después `git status --short --ignored` sale vacío, así que no se ha creado ningún fichero en el repositorio, ni siquiera uno ignorado. Con el repositorio montado en solo lectura (`:ro`) también pasan.
 
 La prueba se hizo con Docker Desktop en Windows, que no hace respetar los permisos por usuario en las carpetas montadas. Se repite en Linux en el workflow que publica la imagen.
+
+## Publicación en Docker Hub
+
+La imagen está en Docker Hub como [luispv05/luismecanico](https://hub.docker.com/r/luispv05/luismecanico), con el mismo nombre que el proyecto. Docker exige minúsculas en los nombres de repositorio, por eso el usuario es `luispv05` y no `LuisPV05`.
+
+El workflow `.github/workflows/docker-publish.yml` la construye y la publica.
+
+Cuándo se actualiza: solo cuando se sube a `main` un cambio en el `Dockerfile` o en el propio workflow. Los cambios en el código, en los tests o en la documentación no la reconstruyen, porque la imagen no contiene el código del repositorio: se monta desde fuera al ejecutarla.
+
+Qué hace, en orden:
+- Construye la imagen.
+- Ejecuta los tests dentro con `-u 1001` y el repositorio montado, y comprueba con `git status --porcelain --ignored` que no han creado ningún fichero.
+- Solo si eso pasa, inicia sesión en Docker Hub y publica la imagen. Si algo falla antes, no se publica nada.
+
+Etiquetas: `latest`, la que se descarga por defecto, y `sha-<commit>`, que enlaza cada imagen con el commit del `Dockerfile` que la construyó.
+
+El usuario y el token de Docker Hub están guardados como secretos del repositorio de GitHub (`DOCKERHUB_USERNAME` y `DOCKERHUB_TOKEN`) y no aparecen en el código. El token solo tiene permisos de lectura y escritura sobre Docker Hub y se puede revocar sin cambiar la contraseña.
+
+Comprobado el 2 de diciembre de 2026: tras borrar las etiquetas locales, `docker run --rm -u 1001 -t -v "$(pwd)":/app/test luispv05/luismecanico` descargó la imagen de Docker Hub, los tests de los cinco paquetes dieron `ok` y `git status --short --ignored` salió vacío.
