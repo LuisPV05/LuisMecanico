@@ -148,3 +148,24 @@ Descartadas:
 - `golang` sobre Debian (`latest`, `trixie` y `bookworm`): de 319 MB.
 
 Cosas a tener en cuenta: Alpine usa musl en lugar de glibc, y los tests pasan porque no usan cgo. `go test -race` necesita cgo y un compilador de C, que esta imagen no trae, y `just test` no lo usa. La imagen final se volverá a medir con su Dockerfile definitivo, porque las medidas de arriba son de las imágenes de prueba.
+
+## Dockerfile
+
+El `Dockerfile` está en la raíz del repositorio. Línea a línea:
+- `FROM golang:alpine`: la imagen base elegida, que ya trae Go.
+- `ARG JUST_VERSION=1.59.0`: la versión de `just`, la misma que uso en local, escrita en un único sitio.
+- `RUN wget ... | tar -xz -C /usr/local/bin just`: descarga el binario oficial de `just` desde GitHub. Uso `wget`, que Alpine ya trae, para no instalar `curl`. `$(uname -m)` elige `x86_64` o `aarch64`, así que sirve en las dos arquitecturas.
+- `RUN adduser -D -u 1001 prueba`: crea un usuario sin permisos de administrador con el UID 1001, el que se usa al ejecutar.
+- `ENV GOCACHE=/tmp/go-cache`: la caché de compilación de Go va a `/tmp`, que cualquier usuario puede escribir y que está fuera de `/app/test`, donde el repositorio se monta en solo lectura.
+- `WORKDIR /app/test`: la carpeta donde se monta el repositorio y desde la que se ejecuta `just test`.
+- `USER 1001`: la imagen arranca sin permisos de administrador aunque no se pase `-u`.
+- `CMD ["just", "test"]`: la orden que se ejecuta al arrancar.
+
+No se copia ningún fichero del repositorio a la imagen. El código llega montado desde fuera, y `go.mod` no tiene dependencias externas, así que no hay nada que descargar ni copiar. Por eso la imagen solo cambia si cambia el `Dockerfile`.
+
+Construir y ejecutar en local:
+
+```
+docker build -t luismecanico-pruebas .
+docker run --rm -u 1001 -t -v "$(pwd)":/app/test:ro luismecanico-pruebas
+```
