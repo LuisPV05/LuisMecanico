@@ -199,3 +199,23 @@ Etiquetas: `latest`, la que se descarga por defecto, y `sha-<commit>`, que enlaz
 El usuario y el token de Docker Hub están guardados como secretos del repositorio de GitHub (`DOCKERHUB_USERNAME` y `DOCKERHUB_TOKEN`) y no aparecen en el código. El token solo tiene permisos de lectura y escritura sobre Docker Hub y se puede revocar sin cambiar la contraseña.
 
 Comprobado el 2 de diciembre de 2026: tras borrar las etiquetas locales, `docker run --rm -u 1001 -t -v "$(pwd)":/app/test luispv05/luismecanico` descargó la imagen de Docker Hub, los tests de los cinco paquetes dieron `ok` y `git status --short --ignored` salió vacío.
+
+## Producto mínimo viable del contenedor
+
+Qué incluye:
+- Una imagen en Docker Hub, [luispv05/luismecanico](https://hub.docker.com/r/luispv05/luismecanico), que ejecuta `just test` sobre el repositorio montado en `/app/test`.
+- La imagen se construye sobre `golang:alpine` y lleva `just` 1.59.0. No contiene ningún fichero del repositorio.
+- Funciona con un usuario sin permisos de administrador, el UID 1001.
+- Un workflow que construye la imagen, la prueba y la publica cuando cambia el `Dockerfile` o el propio workflow.
+- En el README, la orden para ejecutarla y el enlace a este documento.
+
+Comprobaciones que debe pasar. El contenedor está terminado cuando se cumplen las tres:
+- La orden `docker run --rm -u 1001 -t -v "$(pwd)":/app/test luispv05/luismecanico`, la del guion, ejecuta los tests y los cinco paquetes dan `ok`.
+- Después de ejecutarla, `git status --short --ignored` sale vacío: el repositorio queda sin cambios.
+- La imagen de Docker Hub se actualiza con las condiciones definidas: el workflow se ejecuta al cambiar el `Dockerfile` o el workflow en `main`, y publica las etiquetas `latest` y `sha-<commit>`. No se ejecuta al cambiar el código, los tests ni la documentación.
+
+Resultado a 2 de diciembre de 2026: las tres se cumplen. Las dos primeras se comprobaron en local con la imagen descargada de Docker Hub y en el propio workflow en Linux. La tercera, con la ejecución del commit que añadió el workflow, y los commits posteriores de documentación y README no lo lanzaron.
+
+Fuera del PMV:
+- Ejecutar `just calidad` dentro del contenedor, porque exige golangci-lint, que la imagen no lleva.
+- Publicar la imagen para varias arquitecturas: solo se publica para la del runner, `amd64`.
