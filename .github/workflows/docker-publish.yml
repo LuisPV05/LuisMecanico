@@ -1,0 +1,42 @@
+name: Publicar imagen en Docker Hub
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - Dockerfile
+      - .github/workflows/docker-publish.yml
+
+permissions:
+  contents: read
+
+env:
+  IMAGEN: luispv05/luismecanico
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Construir la imagen
+        run: docker build -t "$IMAGEN:sha-$GITHUB_SHA" .
+
+      - name: Probar la imagen como usuario 1001 con el repositorio montado
+        run: |
+          docker run --rm -u 1001 -v "$PWD":/app/test "$IMAGEN:sha-$GITHUB_SHA"
+          test -z "$(git status --porcelain --ignored)"
+
+      - name: Iniciar sesión en Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Publicar la imagen
+        run: |
+          docker tag "$IMAGEN:sha-$GITHUB_SHA" "$IMAGEN:latest"
+          docker push "$IMAGEN:sha-$GITHUB_SHA"
+          docker push "$IMAGEN:latest"
