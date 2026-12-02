@@ -1,0 +1,30 @@
+name: Medir descarga de imágenes candidatas
+
+on:
+  push:
+    branches:
+      - Objetivo-5
+    paths:
+      - .github/workflows/medir-descarga.yml
+
+permissions:
+  contents: read
+
+jobs:
+  descarga:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Limpiar imágenes preinstaladas
+        run: docker system prune -af
+
+      - name: Medir docker pull
+        run: |
+          TIMEFORMAT='%R s'
+          for etiqueta in golang alpinelinux-golang bitnami-golang webhippie-golang debian-latest debian-stable-slim ubuntu-latest alpine-latest; do
+            imagen=luispv05/luismecanico-comparacion:$etiqueta
+            echo "== $etiqueta"
+            echo -n "pull: "
+            time docker pull -q "$imagen" > /dev/null
+            docker image inspect "$imagen" --format 'tamaño: {{.Size}} bytes'
+            docker rmi -f "$imagen" > /dev/null
+          done
