@@ -1,4 +1,4 @@
-package catalogo
+package taller
 
 import "time"
 
