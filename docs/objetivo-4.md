@@ -39,6 +39,40 @@ Un mismo test con cada opción, que compara una estructura con `time.Time` y com
 
 Me quedo sin biblioteca externa. Las tres que se mantienen cumplen el primer criterio, pero ninguna hace una comprobación que mis tests necesiten y no se pueda hacer con la biblioteca estándar. Todas añaden entre 2 y 12 módulos y entre 0,9 s y 6,1 s de compilación. El precio es escribir las comparaciones a mano.
 
+## Marco de test
+
+Un marco agrupa los tests en subtests y ofrece fixtures, que son las funciones que crean los objetos que usan varios tests. En Go lo trae la biblioteca estándar con `testing`, y hay marcos externos como testify/suite y ginkgo.
+
+### Criterios
+
+Búsqueda: módulos de Go que agrupan tests y ofrecen fixtures, tanto los más usados como alternativas menos conocidas.
+
+Aceptación, hay que cumplir los dos:
+- Mantenimiento: ha publicado una versión en los 12 meses anteriores a la consulta.
+- Agrupa tests en subtests y permite fixtures. Mis tests usan tablas de casos con `t.Run` y funciones que crean el catálogo y la libreta de prueba.
+
+Si más de una cumple, ordeno por módulos nuevos, de menos a más.
+
+### Opciones
+
+- `testing`, de la biblioteca estándar: subtests con `t.Run` y fixtures con funciones normales.
+- testify/suite, de testify v1.12.1 (17-08-2026): `suite.Run` y `SetupTest`.
+- ginkgo v2.34.0 (02-11-2026): `Describe`, `It` y `BeforeEach`.
+
+Las tres cumplen los dos criterios.
+
+### Medidas
+
+Módulos nuevos en una carpeta vacía: un fichero que importa el paquete, `go mod tidy` y `go list -m all` sin contar el módulo de prueba.
+
+- `testing`: 0 módulos.
+- testify: 3 módulos. Lo medí con el paquete `assert`, que es del mismo módulo.
+- ginkgo (v2.35.0): 37 módulos.
+
+### Decisión
+
+Me quedo con `testing`. Las tres opciones cumplen los criterios y `testing` es la única que no añade módulos: testify añade 3 y ginkgo 37. El precio es escribir yo las funciones que crean los objetos de prueba.
+
 ## Test runner
 
 ### Criterios
