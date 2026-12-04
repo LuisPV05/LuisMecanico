@@ -1,4 +1,4 @@
-package horario
+package taller
 
 import (
 	"errors"
