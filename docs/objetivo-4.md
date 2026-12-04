@@ -2,42 +2,42 @@
 
 ## Biblioteca de aserciones
 
+Una aserción compara el resultado obtenido con el esperado y da un mensaje cuando falla. La biblioteca estándar de Go no trae aserciones: se compara con `if` y `t.Errorf`. Por eso no cuenta como candidata y es la referencia con la que comparo.
+
 ### Criterios
 
-Búsqueda: módulos de Go cuya función declarada es comparar resultados en tests, tanto los más usados como alternativas menos conocidas.
+Búsqueda: módulos de Go que ofrecen aserciones para tests, tanto los más usados como alternativas menos conocidas.
 
-Aceptación:
-- Mantenimiento: ha publicado versión en el último año.
-- Dependencias nuevas que añade a `go.mod` y `go.sum`.
-- Coste: tiempo de descarga y compilación, y sobrecarga en la ejecución frente a usar `testing` solo.
-- Permite comprobar errores con `errors.Is` y comparar structs y `time.Time`.
+Aceptación, hay que cumplir los dos:
+- Mantenimiento: ha publicado una versión en los 12 meses anteriores a la consulta.
+- Aporta una comprobación que mis tests necesitan y que no se puede hacer con `errors.Is`, `reflect.DeepEqual` y `time.Equal`. Mis tests solo comparan errores, estructuras y fechas.
+
+Si más de una cumple, ordeno por módulos nuevos en `go.sum` y después por tiempo extra de compilación frente a no usar biblioteca.
 
 ### Opciones
 
-Última versión publicada de cada candidata, obtenida con `go list -m` en Linux (imagen `golang:latest`):
+Última versión publicada de cada candidata, con `go list -m`:
 
 ![Versiones y fechas de las opciones](../media/opciones-test-versiones.png)
 
-Cumplen el criterio de mantenimiento: `testing` (biblioteca estándar, la referencia), testify v1.12.1 (17-08-2026), gomega v1.44.0 (24-09-2026) y shoenig/test v1.13.2 (21-04-2026).
+Cumplen el mantenimiento: testify v1.12.1 (17-08-2026), gomega v1.44.0 (24-09-2026) y shoenig/test v1.13.2 (21-04-2026).
 
-Se descartan por no cumplirlo: quicktest v1.14.6 (01-08-2023), is v1.4.1 (16-05-2022), gotest.tools/v3 v3.5.2 (05-09-2024) y alecthomas/assert v2.11.0 (17-09-2024). Sin comprobar: go-testdeep, porque `go list` no encuentra versión con la ruta `/v2`.
+No lo cumplen: quicktest v1.14.6 (01-08-2023), is v1.4.1 (16-05-2022), gotest.tools/v3 v3.5.2 (05-09-2024) y alecthomas/assert v2.11.0 (17-09-2024). No comprobé go-testdeep, porque `go list` no encuentra versión con la ruta `/v2`.
 
 ### Medidas
 
-Un mismo test con cada opción (comparar una estructura con `time.Time` y comprobar un error con `errors.Is`), en Linux (imagen `golang:latest`), con las cachés vacías. Descarga con `go mod tidy`; ejecución con hyperfine sobre el binario de test ya compilado (500 ejecuciones, 20 de calentamiento).
+Un mismo test con cada opción, que compara una estructura con `time.Time` y comprueba un error con `errors.Is`. Sin biblioteca es el mismo test con `if` y `t.Errorf`. Caché vacía, descarga con `go mod tidy` y ejecución con hyperfine sobre el binario ya compilado (500 ejecuciones, 20 de calentamiento).
 
 ![Medidas de las opciones de aserciones](../media/aserciones-medidas.png)
 
-- `testing`: descarga 0,585 s, compilación 6,186 s, 0 módulos, ejecución 2,8 ± 0,4 ms.
-- testify: descarga 1,421 s, compilación 11,217 s, 3 módulos, ejecución 3,9 ± 0,6 ms.
-- gomega: descarga 2,512 s, compilación 12,283 s, 12 módulos, ejecución 4,4 ± 0,6 ms.
-- shoenig/test: descarga 1,104 s, compilación 7,045 s, 2 módulos, ejecución 4,1 ± 0,7 ms.
-
-Las cuatro comprueban errores y estructuras con `time.Time`. La sobrecarga de ejecución de las tres externas (entre 1,1 y 1,6 ms) queda dentro de la desviación.
+- Sin biblioteca: 0 módulos, compilación 6,186 s, ejecución 2,8 ± 0,4 ms. Esa compilación incluye compilar la biblioteca estándar con la caché vacía.
+- testify: 3 módulos, descarga 1,421 s, compilación 11,217 s (5,0 s más), ejecución 3,9 ± 0,6 ms.
+- gomega: 12 módulos, descarga 2,512 s, compilación 12,283 s (6,1 s más), ejecución 4,4 ± 0,6 ms.
+- shoenig/test: 2 módulos, descarga 1,104 s, compilación 7,045 s (0,9 s más), ejecución 4,1 ± 0,7 ms.
 
 ### Decisión
 
-Me quedo con `testing`, sin biblioteca externa. Las cuatro cumplen los criterios de aceptación y lo que las separa es el coste: `testing` no añade módulos ni tiempo, y shoenig/test, testify y gomega añaden 2, 3 y 12 módulos y entre 1,4 y 8,0 s. Ninguna aporta algo que mis criterios premien. El precio es escribir las comparaciones a mano.
+Me quedo sin biblioteca externa. Las tres que se mantienen cumplen el primer criterio, pero ninguna hace una comprobación que mis tests necesiten y no se pueda hacer con la biblioteca estándar. Todas añaden entre 2 y 12 módulos y entre 0,9 s y 6,1 s de compilación. El precio es escribir las comparaciones a mano.
 
 ## Test runner
 
