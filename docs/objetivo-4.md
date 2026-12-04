@@ -76,48 +76,13 @@ Me quedo con `go test`. Cumple los cinco criterios sin instalar nada. gotest cum
 
 ## Calidad de los tests
 
-### Criterios
+Uso los principios F.I.R.S.T. Cada uno tiene una comprobación que pasa o falla, y la ejecuté sobre `internal/taller` el 4-12-2026.
 
-El objetivo pide tests sin código repetido, con baja complejidad y sin ficheros enormes. Fijo los límites antes de medir:
-- Complejidad ciclomática: 10 por función (el límite de McCabe).
-- Longitud de función: 50 líneas. No uso 30 porque los tests con tabla son largos por los datos, no por lógica.
-- Longitud de fichero: 300 líneas.
-- Código duplicado: ningún bloque en los tests. Las ayudas comunes están en `internal/taller/ayudas_test.go`.
-
-Búsqueda: herramientas de Go o genéricas que midan complejidad ciclomática, longitud de funciones y duplicados.
-
-F.I.R.S.T., cada letra con una comprobación:
-- Independientes: `go test -shuffle=on -count=10 ./...` pasa.
-- Repetibles: `go test -count=2 ./...` pasa, sin `time.Now` ni `net/http` en el código (`grep`) y sin dejar ficheros (`git status`).
-- Rápidos: cada paquete tarda menos de 1 s.
-- Autovalidables: romper una regla a propósito hace fallar un test.
-- Oportunos: en `git log`, el commit de tests va antes que el del código.
-
-### Opciones
-
-Criterio de mantenimiento: un release en el último año (consulta del 23-11-2026), en la captura `calidad-versiones.png`. Cumplen: gocognit (06-10-2026, mide complejidad cognitiva), dupl (04-03-2026), scc (27-02-2026) y golangci-lint v2.15.0 (16-10-2026, incluye `cyclop`, `funlen` y `dupl`). Se descartan por no cumplirlo: gocyclo (15-06-2022) y cyclop suelto (16-10-2024).
-
-![Versiones de las herramientas de calidad](../media/calidad-versiones.png)
-
-### Medidas
-
-Linux (contenedor `golang:latest`, Go 1.27), rama `Objetivo-4`, golangci-lint v2.15.0 instalado con su script oficial, con `cyclop` (10), `funlen` (50) y `dupl` (100 tokens).
-
-![Medidas de calidad de los tests](../media/calidad-medidas.png)
-
-![Medidas de F.I.R.S.T.](../media/first-medidas.png)
-
-- Complejidad, longitud de función y duplicados: `0 issues`.
-- Longitud de fichero: en esta medida el mayor tenía 134 líneas; `just calidad` falla si algún fichero pasa de 300.
-- Independientes: 10 de 10 en `ok` con `-shuffle=on`.
-- Repetibles: 2 de 2 en `ok`; `grep` sin resultados; `git status` vacío.
-- Rápidos: entre 0,003 s y 0,039 s por paquete.
-- Autovalidables: al cambiar `>=` por `>` en `elevadores.go` fallan `TestComprobar`, `TestApuntar` y `TestApuntarNuncaSuperaLosElevadores`; al restaurar, `ok`.
-- Oportunos: en cada paquete el commit de tests precede al del código (por ejemplo `1b6f06f` antes de `b099e30` en `horario`).
-
-### Decisión
-
-Uso golangci-lint (v2.15.0) con `cyclop`, `funlen` y `dupl`, y los límites fijados antes de medir. Con una instalación y un comando mide tres criterios; las alternativas mantenidas obligan a usar una herramienta por criterio, y gocognit mide otra complejidad. Se instala con su script de binarios, sin añadir dependencias a `go.mod`. La longitud de fichero se comprueba con `wc -l` y F.I.R.S.T. con `go test`, `grep` y `git log`. Los límites no se relajan para que pasen. Se ejecuta con `just calidad`, que usa la configuración `.golangci.yml` del repositorio y además falla si algún fichero pasa de 300 líneas.
+- Independientes: `go test -shuffle=on -count=10 ./...` pasa con los tests en orden aleatorio (`ok`, 0,048 s).
+- Repetibles: `go test -count=2 ./...` pasa, `grep` no encuentra `time.Now` ni `net/http` en el código y `git status` queda vacío.
+- Rápidos: el paquete tarda menos de 1 s con `go test -count=1 ./...`. Tarda 0,016 s.
+- Autovalidables: romper una regla a propósito hace fallar un test. Al cambiar `>=` por `>` en `elevadores.go` fallan `TestComprobar`, `TestApuntar` y `TestApuntarNuncaSuperaLosElevadores`, y al restaurarlo pasan.
+- Oportunos: en `git log` el commit de los tests va antes que el del código, por ejemplo `1b6f06f` antes de `b099e30` en `horario`.
 
 ## Producto mínimo viable (PMV)
 
