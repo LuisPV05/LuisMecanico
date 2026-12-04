@@ -75,38 +75,44 @@ Me quedo con `testing`. Las tres opciones cumplen los criterios y `testing` es l
 
 ## Test runner
 
+Un test runner es el comando que busca los tests, los ejecuta y muestra el informe. En Go es `go test`, y hay otros que lo envuelven, como gotest, gotestsum y richgo. Ginkgo es dos cosas: la biblioteca que vimos como marco de test y su propio comando `ginkgo`. Aquí mido el comando.
+
 ### Criterios
 
-Búsqueda: programas o módulos de Go que ejecutan los tests y muestran el informe, tanto los más usados como alternativas menos conocidas.
+Búsqueda: programas de línea de comandos que ejecutan los tests de Go y muestran el informe, tanto los más usados como alternativas menos conocidas.
 
-Aceptación:
-- Mantenimiento: ha publicado versión en el último año.
-- Tiempo de instalación en Linux con el método oficial.
-- Sobrecarga de ejecución frente a `go test`.
-- Funciona con el directorio de fuentes en solo lectura (lo exige el objetivo 5).
+Aceptación, hay que cumplir los tres:
+- Mantenimiento: ha publicado una versión en los 12 meses anteriores a la consulta.
+- Funciona con el directorio de fuentes en solo lectura, porque el objetivo 5 lo exige.
 - Informa de tests pasados y fallados, y de cobertura.
+
+Si más de una cumple, ordeno por tiempo de instalación y después por tiempo extra de ejecución frente a `go test`.
 
 ### Opciones
 
-Las versiones y fechas salen de la misma captura. Cumplen el mantenimiento: `go test` (incluido en Go, la referencia), ginkgo v2.34.0 (02-11-2026) y gotest v0.0.7 (10-01-2026). Se descartan: gotestsum v1.13.0 (11-09-2025) y richgo v0.3.12 (26-02-2023).
+Las versiones y fechas salen de la misma captura que las de aserciones.
+
+Cumplen el mantenimiento: `go test` (incluido en Go), gotest v0.0.7 (10-01-2026) y ginkgo v2.34.0 (02-11-2026).
+
+No lo cumplen: gotestsum v1.13.0 (11-09-2025) y richgo v0.3.12 (26-02-2023).
 
 ### Medidas
 
-Un mismo test por opción, en Linux (imagen `golang:latest`), instalando con `go install` y cachés vacías. Ejecución con hyperfine (30 ejecuciones, 3 de calentamiento) sobre `go test -count=1 ./...` o el equivalente de cada runner. El solo lectura se prueba como usuario sin permisos de escritura en los fuentes.
+Un mismo test por opción, instalando con `go install` y con las cachés vacías. Ejecución con hyperfine (30 ejecuciones, 3 de calentamiento) sobre `go test -count=1 ./...` o el equivalente de cada runner. Para el solo lectura, el test se ejecuta con un usuario sin permisos de escritura en los fuentes.
 
 ![Medidas de los test runners](../media/runner-medidas.png)
 
-- `go test`: sin instalación. Ejecución 254,3 ± 13,9 ms al inicio y 254,8 ± 9,3 ms al final.
-- gotest: instalación 6,311 s. Ejecución 272,0 ± 24,0 ms, no distinguible del ruido.
-- ginkgo: instalación 13,458 s. Ejecución 739,1 ± 22,2 ms (+484,5 ms).
-- Solo lectura: `go test` y gotest pasan. ginkgo falla porque copia el binario de test al directorio del paquete (`permission denied`); compilando el test fuera con `go test -c -o` pasa, pero con dos comandos.
-- Informe: `go test` y gotest muestran pasados, fallados y cobertura. La cobertura de ginkgo no se midió, porque falló antes.
+- `go test`: sin instalación. Ejecución 254,3 ± 13,9 ms.
+- gotest: instalación 6,311 s. Ejecución 272,0 ± 24,0 ms, que no se distingue del ruido.
+- ginkgo: instalación 13,458 s. Ejecución 739,1 ± 22,2 ms, 484,5 ms más que `go test`.
+- Solo lectura: `go test` y gotest pasan. Ginkgo falla porque copia el binario de test al directorio del paquete (`permission denied`). Compilando el test fuera con `go test -c -o` pasa, pero con dos comandos.
+- Informe: `go test` y gotest muestran pasados, fallados y cobertura. En ginkgo no medí la cobertura, porque falló antes.
 
 ![Ginkgo con el binario compilado fuera de los fuentes](../media/ginkgo-solo-lectura.png)
 
 ### Decisión
 
-Me quedo con `go test`. Cumple los cinco criterios sin instalar nada. gotest cumple lo mismo pero no aporta nada medible. Descarto ginkgo por 13,5 s de instalación, +484,5 ms por ejecución y porque falla con los fuentes en solo lectura, lo que pesa para el objetivo 5.
+Me quedo con `go test`. Cumple los tres criterios sin instalar nada. gotest cumple lo mismo pero tarda 6,3 s en instalarse y no aporta nada que yo haya medido. Descarto ginkgo porque falla con los fuentes en solo lectura, que es lo que exige el objetivo 5, y además tarda 13,5 s en instalarse y 484,5 ms más en ejecutarse.
 
 ## Calidad de los tests
 
