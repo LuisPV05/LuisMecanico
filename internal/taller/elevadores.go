@@ -5,8 +5,6 @@ import (
 	"time"
 )
 
-const elevadoresTaller = 3
-
 var ErrSinElevadorLibre = errors.New("no hay ningún elevador libre")
 
 func Ocupados(citas []Cita, inicio, fin time.Time) int {
@@ -16,6 +14,7 @@ func Ocupados(citas []Cita, inicio, fin time.Time) int {
 			instantes = append(instantes, c.Inicio())
 		}
 	}
+
 	maximo := 0
 	for _, instante := range instantes {
 		ocupados := 0
