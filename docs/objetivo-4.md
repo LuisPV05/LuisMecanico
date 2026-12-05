@@ -28,33 +28,21 @@ Un marco agrupa los tests en subtests y ofrece fixtures, que son las funciones q
 
 ### Criterios
 
-Búsqueda: módulos de Go que agrupan tests y ofrecen fixtures, tanto los más usados como alternativas menos conocidas.
+Búsqueda: marcos de test para Go, tanto los más usados como alternativas menos conocidas.
 
 Aceptación, hay que cumplir los dos:
-- Mantenimiento: ha publicado una versión en los 12 meses anteriores al 23-11-2026, el día de la consulta.
+- No es una dependencia externa, por la misma razón que en las aserciones.
 - Agrupa tests en subtests y permite fixtures. Mis tests usan tablas de casos con `t.Run` y funciones que crean el catálogo y la libreta de prueba.
-
-Si más de una cumple, ordeno por módulos nuevos, de menos a más.
 
 ### Opciones
 
-- `testing`, de la biblioteca estándar: subtests con `t.Run` y fixtures con funciones normales.
-- testify/suite, de testify v1.12.1 (17-08-2026): `suite.Run` y `SetupTest`.
-- ginkgo v2.34.0 (02-11-2026): `Describe`, `It` y `BeforeEach`.
-
-Las tres cumplen los dos criterios.
-
-### Medidas
-
-Módulos nuevos en una carpeta vacía: un fichero que importa el paquete, `go mod tidy` y `go list -m all` sin contar el módulo de prueba.
-
-- `testing`: 0 módulos.
-- testify: 3 módulos. Lo medí con el paquete `assert`, que es del mismo módulo.
-- ginkgo (v2.35.0): 37 módulos.
+- `testing`, de la biblioteca estándar: subtests con `t.Run` y fixtures con funciones normales. Cumple los dos criterios.
+- testify/suite: `suite.Run` y `SetupTest`. Es externo.
+- ginkgo: `Describe`, `It` y `BeforeEach`. Es externo.
 
 ### Decisión
 
-Me quedo con `testing`. Las tres opciones cumplen los criterios y `testing` es la única que no añade módulos: testify añade 3 y ginkgo 37. El precio es llamar yo a las funciones de preparación al principio de cada test, porque no hay `BeforeEach` ni `SetupTest`.
+Uso `testing`, el único que cumple los dos criterios. No tiene `BeforeEach` ni `SetupTest`, así que llamo yo a las funciones de preparación al principio de cada test.
 
 ## Test runner
 
