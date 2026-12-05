@@ -6,6 +6,12 @@ import (
 	"time"
 )
 
+const (
+	horaApertura     = 8
+	horaCierre       = 21
+	elevadoresTaller = 3
+)
+
 var ErrCitaDuplicada = errors.New("ya hay una cita igual apuntada")
 
 type Libreta struct {
@@ -46,7 +52,7 @@ func (l *Libreta) validar(nueva Cita) error {
 }
 
 func (l *Libreta) Apuntar(nombreTipo string, inicio time.Time) error {
-	nueva, err := NuevaCita(l.tipos, nombreTipo, inicio)
+	nueva, err := CrearCita(l.tipos, nombreTipo, inicio)
 	if err != nil {
 		return err
 	}
