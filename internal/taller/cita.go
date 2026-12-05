@@ -7,7 +7,13 @@ type Cita struct {
 	tipo   TipoReparacion
 }
 
-func NuevaCita(tipos []TipoReparacion, nombreTipo string, inicio time.Time) (Cita, error) {
+type TipoReparacion struct {
+	nombreEnCatalogo string
+	duracion         time.Duration
+	usaElevador      bool
+}
+
+func CrearCita(tipos []TipoReparacion, nombreTipo string, inicio time.Time) (Cita, error) {
 	encontrado, err := Buscar(tipos, nombreTipo)
 	if err != nil {
 		return Cita{}, err
