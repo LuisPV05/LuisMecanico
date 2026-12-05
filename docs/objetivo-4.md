@@ -9,7 +9,7 @@ Una aserción compara el resultado obtenido con el esperado y da un mensaje cuan
 Búsqueda: módulos de Go que ofrecen aserciones para tests, tanto los más usados como alternativas menos conocidas.
 
 Aceptación, hay que cumplir los dos:
-- Mantenimiento: ha publicado una versión en los 12 meses anteriores a la consulta.
+- Mantenimiento: ha publicado una versión en los 12 meses anteriores al 23-11-2026, el día de la consulta.
 - Aporta una comprobación que mis tests necesitan y que no se puede hacer con `errors.Is`, `reflect.DeepEqual` y `time.Equal`. Mis tests solo comparan errores, estructuras y fechas.
 
 Si más de una cumple, ordeno por módulos nuevos y después por tiempo extra de compilación frente a no usar biblioteca.
@@ -48,7 +48,7 @@ Un marco agrupa los tests en subtests y ofrece fixtures, que son las funciones q
 Búsqueda: módulos de Go que agrupan tests y ofrecen fixtures, tanto los más usados como alternativas menos conocidas.
 
 Aceptación, hay que cumplir los dos:
-- Mantenimiento: ha publicado una versión en los 12 meses anteriores a la consulta.
+- Mantenimiento: ha publicado una versión en los 12 meses anteriores al 23-11-2026, el día de la consulta.
 - Agrupa tests en subtests y permite fixtures. Mis tests usan tablas de casos con `t.Run` y funciones que crean el catálogo y la libreta de prueba.
 
 Si más de una cumple, ordeno por módulos nuevos, de menos a más.
@@ -82,7 +82,7 @@ Un test runner es el comando que busca los tests, los ejecuta y muestra el infor
 Búsqueda: programas de línea de comandos que ejecutan los tests de Go y muestran el informe, tanto los más usados como alternativas menos conocidas.
 
 Aceptación, hay que cumplir los tres:
-- Mantenimiento: ha publicado una versión en los 12 meses anteriores a la consulta.
+- Mantenimiento: ha publicado una versión en los 12 meses anteriores al 23-11-2026, el día de la consulta.
 - Funciona con el directorio de fuentes en solo lectura, porque el objetivo 5 lo exige.
 - Informa de tests pasados y fallados, y de cobertura.
 
