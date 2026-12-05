@@ -71,7 +71,7 @@ Módulos nuevos en una carpeta vacía: un fichero que importa el paquete, `go mo
 
 ### Decisión
 
-Me quedo con `testing`. Las tres opciones cumplen los criterios y `testing` es la única que no añade módulos: testify añade 3 y ginkgo 37. El precio es escribir yo las funciones que crean los objetos de prueba.
+Me quedo con `testing`. Las tres opciones cumplen los criterios y `testing` es la única que no añade módulos: testify añade 3 y ginkgo 37. El precio es llamar yo a las funciones de preparación al principio de cada test, porque no hay `BeforeEach` ni `SetupTest`.
 
 ## Test runner
 
