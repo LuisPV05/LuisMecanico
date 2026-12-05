@@ -27,7 +27,7 @@ func CitasALaVez(cantidad int, inicio time.Time, minutos int) []Cita {
 }
 
 func citaConTipo(tipo TipoReparacion, inicio time.Time) Cita {
-	creada, err := NuevaCita([]TipoReparacion{tipo}, tipo.Nombre(), inicio)
+	creada, err := CrearCita([]TipoReparacion{tipo}, tipo.Nombre(), inicio)
 	if err != nil {
 		panic(err)
 	}
