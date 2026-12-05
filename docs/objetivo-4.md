@@ -12,7 +12,7 @@ Aceptación, hay que cumplir los dos:
 - Mantenimiento: ha publicado una versión en los 12 meses anteriores a la consulta.
 - Aporta una comprobación que mis tests necesitan y que no se puede hacer con `errors.Is`, `reflect.DeepEqual` y `time.Equal`. Mis tests solo comparan errores, estructuras y fechas.
 
-Si más de una cumple, ordeno por módulos nuevos en `go.sum` y después por tiempo extra de compilación frente a no usar biblioteca.
+Si más de una cumple, ordeno por módulos nuevos y después por tiempo extra de compilación frente a no usar biblioteca.
 
 ### Opciones
 
@@ -37,7 +37,7 @@ Un mismo test con cada opción, que compara una estructura con `time.Time` y com
 
 ### Decisión
 
-Me quedo sin biblioteca externa. Las tres que se mantienen cumplen el primer criterio, pero ninguna hace una comprobación que mis tests necesiten y no se pueda hacer con la biblioteca estándar. Todas añaden entre 2 y 12 módulos y entre 0,9 s y 6,1 s de compilación. El precio es escribir las comparaciones a mano.
+Me quedo sin biblioteca externa. Las tres que se mantienen cumplen el primer criterio, pero en ninguna encontré una comprobación que mis tests necesiten y no se pueda hacer con la biblioteca estándar. Todas añaden entre 2 y 12 módulos y entre 0,9 s y 6,1 s de compilación. El precio es escribir las comparaciones a mano.
 
 ## Marco de test
 
