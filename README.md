@@ -122,6 +122,7 @@ Para la solucíon, esta en comprender el foco del problema y definir correctamen
 La documentación relativa al objetivo 0 se encuentra [aquí](docs/objetivo-0.md).
 La justificación de las herramientas que automatizan las tareas del proyecto (objetivo 3) se encuentra [aquí](docs/objetivo-3.md).
 La justificación de las herramientas de test (objetivo 4) se encuentra [aquí](docs/objetivo-4.md).
+La justificación de la imagen base y del contenedor de pruebas (objetivo 5) se encuentra [aquí](docs/objetivo-5.md).
 
 ## Planificación
 
@@ -189,3 +190,23 @@ just calidad
 ```
 
 Ejecuta golangci-lint con la configuración de [`.golangci.yml`](.golangci.yml) (complejidad ciclomática máxima 10, funciones de hasta 50 líneas y sin bloques duplicados) y comprueba que ningún fichero `.go` pase de 300 líneas. Si algún límite se supera, lo muestra y termina con error; si todo es correcto, no imprime nada.
+
+## Contenedor de pruebas
+
+Los tests se pueden ejecutar sin instalar Go ni just, con la imagen [`luispv05/luismecanico`](https://hub.docker.com/r/luispv05/luismecanico) de Docker Hub. Desde la raíz del repositorio:
+
+```bash
+docker run --rm -u 1001 -t -v "$(pwd)":/app/test luispv05/luismecanico
+```
+
+La imagen ejecuta `just test` sobre el repositorio montado en `/app/test`, con un usuario sin permisos de administrador (UID 1001), y no escribe nada en él. En Git Bash de Windows hay que anteponer `MSYS_NO_PATHCONV=1` a la orden.
+
+El usuario de Docker Hub está en el fichero [`DOCKER_USER`](DOCKER_USER), porque Docker exige minúsculas y mi usuario de GitHub no las tiene.
+
+La imagen la publica el workflow [`docker-publish.yml`](.github/workflows/docker-publish.yml) solo cuando cambia el [`Dockerfile`](Dockerfile). La justificación de la imagen base, del Dockerfile y del workflow está [aquí](docs/objetivo-5.md).
+
+Para construirla en local:
+
+```bash
+docker build -t luismecanico-pruebas .
+```
