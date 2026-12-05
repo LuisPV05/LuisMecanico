@@ -2,18 +2,12 @@ package taller
 
 import "time"
 
-type TipoReparacion struct {
-	nombre      string
-	duracion    time.Duration
-	usaElevador bool
-}
-
 func NuevoTipo(nombre string, duracion time.Duration, usaElevador bool) TipoReparacion {
-	return TipoReparacion{nombre: nombre, duracion: duracion, usaElevador: usaElevador}
+	return TipoReparacion{nombreEnCatalogo: nombre, duracion: duracion, usaElevador: usaElevador}
 }
 
 func (t TipoReparacion) Nombre() string {
-	return t.nombre
+	return t.nombreEnCatalogo
 }
 
 func (t TipoReparacion) Duracion() time.Duration {
