@@ -5,11 +5,6 @@ import (
 	"time"
 )
 
-const (
-	horaApertura = 8
-	horaCierre   = 21
-)
-
 var (
 	ErrDomingo        = errors.New("el taller no abre en domingo")
 	ErrFueraDeHorario = errors.New("la hora está fuera del horario del taller")
