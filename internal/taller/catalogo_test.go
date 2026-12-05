@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io/fs"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -28,6 +29,17 @@ func TestDesdeFilasInvalidas(t *testing.T) {
 				t.Errorf("obtenido %v, quiero %v", err, c.quiero)
 			}
 		})
+	}
+}
+
+func TestDesdeFilasIndicaLaLineaDelError(t *testing.T) {
+	filas := [][]string{
+		{"Mantenimiento básico", "45", "true"},
+		{"Cambio de neumáticos y alineación", "abc", "true"},
+	}
+	_, err := DesdeFilas(filas)
+	if err == nil || !strings.Contains(err.Error(), "fila 3") {
+		t.Errorf("obtenido %v, quiero un error que mencione fila 3", err)
 	}
 }
 
