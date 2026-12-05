@@ -20,7 +20,7 @@ La biblioteca estándar hace las tres comparaciones: `errors.Is` para errores, `
 
 ### Decisión
 
-No uso biblioteca de aserciones. Comparo con `errors.Is`, `reflect.DeepEqual` y `time.Equal`, que cumplen los dos criterios. El precio es escribir las comparaciones a mano.
+No uso biblioteca de aserciones. Comparo con `errors.Is`, `reflect.DeepEqual` y `time.Equal`, que cumplen los dos criterios.
 
 ## Marco de test
 
@@ -80,7 +80,7 @@ Un mismo test por opción, ejecutado con un usuario sin permisos de escritura en
 
 ### Decisión
 
-Uso `go test`. Cumple los tres criterios y viene con Go. gotest cumple lo mismo, pero añade una herramienta que no aporta nada que yo haya comprobado. Descarto ginkgo porque falla con los fuentes en solo lectura, que es lo que exige el objetivo 5.
+Uso `go test`. Cumple los tres criterios y viene con Go. gotest también cumple los tres criterios, pero es una herramienta más y no comprobé nada que go test no haga ya. Descarto ginkgo porque falla con los fuentes en solo lectura, que es lo que exige el objetivo 5.
 
 ## Calidad de los tests
 
