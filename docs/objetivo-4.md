@@ -146,7 +146,7 @@ El PMV está terminado cuando `just test` pasa y estos comportamientos tienen te
 
 ### Niveles de test
 
-- Unitarios: funciones puras de cada paquete, con tablas de casos.
-- Integración: `Libreta.Apuntar` junta las reglas de todos los paquetes, y `Abrir` se prueba con el fichero real `tipos_reparacion.csv`.
+- Unitarios: funciones puras, con tablas de casos.
+- Integración: `Libreta.Apuntar` junta las reglas del horario, el catálogo y los elevadores, y `Abrir` se prueba con el fichero real `tipos_reparacion.csv`.
 - De propiedad: una secuencia larga de citas comprueba que nunca se superan los tres elevadores.
 - No hay tests de interfaz ni de extremo a extremo: el PMV no tiene interfaz.
