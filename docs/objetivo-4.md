@@ -2,42 +2,25 @@
 
 ## Biblioteca de aserciones
 
-Una aserción compara el resultado obtenido con el esperado y da un mensaje cuando falla. La biblioteca estándar de Go no trae aserciones: se compara con `if` y `t.Errorf`. Por eso no cuenta como candidata y es la referencia con la que comparo.
+Una aserción compara el resultado obtenido con el esperado y da un mensaje cuando falla. La biblioteca estándar de Go no trae aserciones propias: se compara con `if` y `t.Errorf`.
 
 ### Criterios
 
 Búsqueda: módulos de Go que ofrecen aserciones para tests, tanto los más usados como alternativas menos conocidas.
 
 Aceptación, hay que cumplir los dos:
-- Mantenimiento: ha publicado una versión en los 12 meses anteriores al 23-11-2026, el día de la consulta.
-- Aporta una comprobación que mis tests necesitan y que no se puede hacer con `errors.Is`, `reflect.DeepEqual` y `time.Equal`. Mis tests solo comparan errores, estructuras y fechas.
-
-Si más de una cumple, ordeno por módulos nuevos y después por tiempo extra de compilación frente a no usar biblioteca.
+- No es una dependencia externa, porque la lista de errores frecuentes del objetivo 4 dice que no se puede usar ninguna biblioteca externa.
+- Hace las comparaciones que mis tests necesitan: errores, estructuras y fechas.
 
 ### Opciones
 
-Última versión publicada de cada candidata, con `go list -m`:
+Encontré testify, gomega, shoenig/test, quicktest, is, gotest.tools y alecthomas/assert. Todas son externas, así que ninguna cumple el primer criterio.
 
-![Versiones y fechas de las opciones](../media/opciones-test-versiones.png)
-
-Cumplen el mantenimiento: testify v1.12.1 (17-08-2026), gomega v1.44.0 (24-09-2026) y shoenig/test v1.13.2 (21-04-2026).
-
-No lo cumplen: quicktest v1.14.6 (01-08-2023), is v1.4.1 (16-05-2022), gotest.tools/v3 v3.5.2 (05-09-2024) y alecthomas/assert v2.11.0 (17-09-2024). No comprobé go-testdeep, porque `go list` no encuentra versión con la ruta `/v2`.
-
-### Medidas
-
-Un mismo test con cada opción, que compara una estructura con `time.Time` y comprueba un error con `errors.Is`. Sin biblioteca es el mismo test con `if` y `t.Errorf`. Caché vacía, descarga con `go mod tidy` y ejecución con hyperfine sobre el binario ya compilado (500 ejecuciones, 20 de calentamiento).
-
-![Medidas de las opciones de aserciones](../media/aserciones-medidas.png)
-
-- Sin biblioteca: 0 módulos, compilación 6,186 s, ejecución 2,8 ± 0,4 ms. Esa compilación incluye compilar la biblioteca estándar con la caché vacía.
-- testify: 3 módulos, descarga 1,421 s, compilación 11,217 s (5,0 s más), ejecución 3,9 ± 0,6 ms.
-- gomega: 12 módulos, descarga 2,512 s, compilación 12,283 s (6,1 s más), ejecución 4,4 ± 0,6 ms.
-- shoenig/test: 2 módulos, descarga 1,104 s, compilación 7,045 s (0,9 s más), ejecución 4,1 ± 0,7 ms.
+La biblioteca estándar hace las tres comparaciones: `errors.Is` para errores, `reflect.DeepEqual` para estructuras y `time.Equal` para fechas, con `t.Errorf` para el mensaje.
 
 ### Decisión
 
-Me quedo sin biblioteca externa. Las tres que se mantienen cumplen el primer criterio, pero en ninguna encontré una comprobación que mis tests necesiten y no se pueda hacer con la biblioteca estándar. Todas añaden entre 2 y 12 módulos y entre 0,9 s y 6,1 s de compilación. El precio es escribir las comparaciones a mano.
+No uso biblioteca de aserciones. Comparo con `errors.Is`, `reflect.DeepEqual` y `time.Equal`, que cumplen los dos criterios. El precio es escribir las comparaciones a mano.
 
 ## Marco de test
 
