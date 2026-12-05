@@ -16,7 +16,7 @@ func tiposDePrueba() []TipoReparacion {
 	}
 }
 
-func TestNuevaCita(t *testing.T) {
+func TestCrearCita(t *testing.T) {
 	casos := []struct {
 		nombre string
 		quiero error
@@ -29,7 +29,7 @@ func TestNuevaCita(t *testing.T) {
 	}
 	for _, c := range casos {
 		t.Run(c.nombre, func(t *testing.T) {
-			obtenida, err := NuevaCita(tiposDePrueba(), c.nombre, Fecha(23, 8, 0))
+			obtenida, err := CrearCita(tiposDePrueba(), c.nombre, Fecha(23, 8, 0))
 			if !errors.Is(err, c.quiero) {
 				t.Errorf("error obtenido %v, quiero %v", err, c.quiero)
 			}
