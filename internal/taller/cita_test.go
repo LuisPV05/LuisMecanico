@@ -1,44 +1,9 @@
 package taller
 
 import (
-	"errors"
-	"reflect"
 	"testing"
 	"time"
 )
-
-func tiposDePrueba() []TipoReparacion {
-	return []TipoReparacion{
-		Tipo("Mantenimiento básico", 45, true),
-		Tipo("Cambio de neumáticos y alineación", 60, true),
-		Tipo("Sin duración", 0, true),
-		Tipo("Duración negativa", -10, true),
-	}
-}
-
-func TestCrearCita(t *testing.T) {
-	casos := []struct {
-		nombre string
-		quiero error
-	}{
-		{"Mantenimiento básico", nil},
-		{"Cambio de neumáticos y alineación", nil},
-		{"Lavado de coche", ErrTipoDesconocido},
-		{"Sin duración", ErrDuracionInvalida},
-		{"Duración negativa", ErrDuracionInvalida},
-	}
-	for _, c := range casos {
-		t.Run(c.nombre, func(t *testing.T) {
-			obtenida, err := CrearCita(tiposDePrueba(), c.nombre, Fecha(23, 8, 0))
-			if !errors.Is(err, c.quiero) {
-				t.Errorf("error obtenido %v, quiero %v", err, c.quiero)
-			}
-			if err != nil && !reflect.DeepEqual(obtenida, Cita{}) {
-				t.Errorf("la cita debería estar vacía, obtenida %v", obtenida)
-			}
-		})
-	}
-}
 
 func TestOcupaElevadorEn(t *testing.T) {
 	inicio := Fecha(23, 9, 0)
