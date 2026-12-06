@@ -138,7 +138,7 @@ La entidad del modelo es `Libreta`, en [`internal/taller/libreta.go`](internal/t
 
 [`elevadores.go`](internal/taller/elevadores.go) calcula cuántos elevadores están ocupados a la vez en un tramo de tiempo, y nunca pueden ser más de tres. `Libreta.Apuntar` apunta una cita solo si cumple las reglas de HU001: el tipo existe y tiene una duración válida, el día es de lunes a sábado entre las 8:00 y las 21:00, no hay otra cita igual y queda un elevador libre. Así el conflicto se detecta al organizar la cita y no cuando empieza la reparación. Si una regla falla, la libreta queda como estaba y se devuelve el error.
 
-La libreta se crea con el catálogo de tipos de reparación del taller. `Abrir` lo carga de [`tipos_reparacion.csv`](internal/taller/tipos_reparacion.csv) y `NuevaLibreta` lo recibe ya cargado. `Apuntar` solo conoce los tipos de ese catálogo y añade la cita a la propia libreta, que es la que guarda las citas.
+La libreta se crea con el catálogo de tipos de reparación del taller: `Abrir` lo carga de [`tipos_reparacion.csv`](internal/taller/tipos_reparacion.csv). `Apuntar` solo conoce los tipos de ese catálogo y añade la cita a la propia libreta, que es la que guarda las citas.
 
 ## Instalación y tareas
 
