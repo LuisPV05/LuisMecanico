@@ -16,11 +16,11 @@ Aceptación, hay que cumplir los dos:
 
 Encontré testify, gomega, shoenig/test, quicktest, is, gotest.tools y alecthomas/assert. Todas son externas, así que ninguna cumple el primer criterio.
 
-La biblioteca estándar hace las tres comparaciones: `errors.Is` para errores, `reflect.DeepEqual` para estructuras y `time.Equal` para fechas, con `t.Errorf` para el mensaje.
+La biblioteca estándar hace las tres comparaciones: `errors.Is` para errores, `reflect.DeepEqual` para estructuras y el método `Equal` de `time.Time` para fechas, con `t.Errorf` para el mensaje.
 
 ### Decisión
 
-No uso biblioteca de aserciones. Comparo con `errors.Is`, `reflect.DeepEqual` y `time.Equal`, que cumplen los dos criterios.
+No uso biblioteca de aserciones. Comparo con `errors.Is`, `reflect.DeepEqual` y el método `Equal` de `time.Time`, que cumplen los dos criterios.
 
 ## Marco de test
 
