@@ -7,7 +7,7 @@ func Fecha(dia, hora, minuto int) time.Time {
 }
 
 func Tipo(nombre string, minutos int, usaElevador bool) TipoReparacion {
-	return NuevoTipo(nombre, time.Duration(minutos)*time.Minute, usaElevador)
+	return TipoReparacion{nombre: nombre, duracion: time.Duration(minutos) * time.Minute, usaElevador: usaElevador}
 }
 
 func CitaDe(inicio time.Time, minutos int) Cita {
@@ -27,9 +27,5 @@ func CitasALaVez(cantidad int, inicio time.Time, minutos int) []Cita {
 }
 
 func citaConTipo(tipo TipoReparacion, inicio time.Time) Cita {
-	creada, err := CrearCita([]TipoReparacion{tipo}, tipo.Nombre(), inicio)
-	if err != nil {
-		panic(err)
-	}
-	return creada
+	return Cita{inicio: inicio, tipo: tipo}
 }
