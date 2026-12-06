@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io/fs"
 	"reflect"
+	"slices"
 	"testing"
 	"time"
 )
@@ -28,7 +29,7 @@ func catalogoDePrueba() []TipoReparacion {
 
 func apuntadas(t *testing.T, inicio time.Time, nombres ...string) *Libreta {
 	t.Helper()
-	agenda := NuevaLibreta(catalogoDePrueba())
+	agenda := &Libreta{tipos: catalogoDePrueba()}
 	for _, nombre := range nombres {
 		if err := agenda.Apuntar(nombre, inicio); err != nil {
 			t.Fatal(err)
@@ -62,15 +63,15 @@ func TestApuntar(t *testing.T) {
 	for _, c := range casos {
 		t.Run(c.nombre, func(t *testing.T) {
 			agenda := apuntadas(t, nueve, c.previas...)
-			antes := agenda.Citas()
+			antes := slices.Clone(agenda.citas)
 			err := agenda.Apuntar(c.reparacion, c.inicio)
 			if !errors.Is(err, c.quiero) {
 				t.Errorf("error obtenido %v, quiero %v", err, c.quiero)
 			}
-			if len(agenda.Citas()) != c.quieroCitas {
-				t.Errorf("citas obtenidas %d, quiero %d", len(agenda.Citas()), c.quieroCitas)
+			if len(agenda.citas) != c.quieroCitas {
+				t.Errorf("citas obtenidas %d, quiero %d", len(agenda.citas), c.quieroCitas)
 			}
-			if err != nil && !reflect.DeepEqual(agenda.Citas(), antes) {
+			if err != nil && !reflect.DeepEqual(agenda.citas, antes) {
 				t.Error("una cita rechazada ha cambiado la libreta")
 			}
 		})
@@ -78,13 +79,13 @@ func TestApuntar(t *testing.T) {
 }
 
 func TestApuntarAnadeLaCita(t *testing.T) {
-	agenda := NuevaLibreta(catalogoDePrueba())
+	agenda := &Libreta{tipos: catalogoDePrueba()}
 	if err := agenda.Apuntar(mantenimiento, Fecha(23, 9, 0)); err != nil {
 		t.Fatal(err)
 	}
 	quiero := []Cita{CitaDe(Fecha(23, 9, 0), 45)}
-	if !reflect.DeepEqual(agenda.Citas(), quiero) {
-		t.Errorf("obtenidas %v, quiero %v", agenda.Citas(), quiero)
+	if !reflect.DeepEqual(agenda.citas, quiero) {
+		t.Errorf("obtenidas %v, quiero %v", agenda.citas, quiero)
 	}
 }
 
@@ -94,16 +95,16 @@ func TestApuntarNuncaSuperaLosElevadores(t *testing.T) {
 		Tipo("Media", 60, true),
 		Tipo("Larga", 90, true),
 	}
-	taller := NuevaLibreta(tipos)
+	taller := &Libreta{tipos: tipos}
 	rechazos := 0
 	for _, minuto := range []int{0, 30} {
 		for hora := 8; hora < 21; hora++ {
 			for _, tipo := range tipos {
-				err := taller.Apuntar(tipo.Nombre(), Fecha(23, hora, minuto))
+				err := taller.Apuntar(tipo.nombre, Fecha(23, hora, minuto))
 				if errors.Is(err, ErrSinElevadorLibre) {
 					rechazos++
 				}
-				ocupados := Ocupados(taller.Citas(), Fecha(23, 8, 0), Fecha(25, 21, 0))
+				ocupados := Ocupados(taller.citas, Fecha(23, 8, 0), Fecha(25, 21, 0))
 				if ocupados > elevadoresTaller {
 					t.Fatalf("hay %d elevadores ocupados a la vez, el máximo es %d", ocupados, elevadoresTaller)
 				}
@@ -123,8 +124,8 @@ func TestAbrirCargaElCatalogoDelTaller(t *testing.T) {
 	if err := agenda.Apuntar(mantenimiento, Fecha(23, 9, 0)); err != nil {
 		t.Fatal(err)
 	}
-	if len(agenda.Citas()) != 1 {
-		t.Errorf("citas obtenidas %d, quiero 1", len(agenda.Citas()))
+	if len(agenda.citas) != 1 {
+		t.Errorf("citas obtenidas %d, quiero 1", len(agenda.citas))
 	}
 }
 
