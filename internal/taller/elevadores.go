@@ -10,8 +10,8 @@ var ErrSinElevadorLibre = errors.New("no hay ningún elevador libre")
 func Ocupados(citas []Cita, inicio, fin time.Time) int {
 	instantes := []time.Time{inicio}
 	for _, c := range citas {
-		if c.Inicio().After(inicio) && c.Inicio().Before(fin) {
-			instantes = append(instantes, c.Inicio())
+		if c.inicio.After(inicio) && c.inicio.Before(fin) {
+			instantes = append(instantes, c.inicio)
 		}
 	}
 
@@ -29,10 +29,10 @@ func Ocupados(citas []Cita, inicio, fin time.Time) int {
 }
 
 func Comprobar(citas []Cita, nueva Cita) error {
-	if !nueva.Tipo().UsaElevador() {
+	if !nueva.tipo.usaElevador {
 		return nil
 	}
-	if Ocupados(citas, nueva.Inicio(), nueva.Fin()) >= elevadoresTaller {
+	if Ocupados(citas, nueva.inicio, nueva.Fin()) >= elevadoresTaller {
 		return ErrSinElevadorLibre
 	}
 	return nil
