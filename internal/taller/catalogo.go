@@ -65,7 +65,7 @@ func convertirFila(fila []string) (TipoReparacion, error) {
 		return TipoReparacion{}, ErrUsaElevadorInvalido
 	}
 
-	return NuevoTipo(nombre, time.Duration(minutos)*time.Minute, usaElevador), nil
+	return TipoReparacion{nombre: nombre, duracion: time.Duration(minutos) * time.Minute, usaElevador: usaElevador}, nil
 }
 
 func DesdeFilas(filas [][]string) ([]TipoReparacion, error) {
@@ -77,10 +77,10 @@ func DesdeFilas(filas [][]string) ([]TipoReparacion, error) {
 		if err != nil {
 			return nil, fmt.Errorf("fila %d: %w", i+2, err)
 		}
-		if _, repetido := vistos[convertido.Nombre()]; repetido {
+		if _, repetido := vistos[convertido.nombre]; repetido {
 			return nil, fmt.Errorf("fila %d: %w", i+2, ErrNombreRepetido)
 		}
-		vistos[convertido.Nombre()] = struct{}{}
+		vistos[convertido.nombre] = struct{}{}
 		tipos = append(tipos, convertido)
 	}
 	return tipos, nil
@@ -88,7 +88,7 @@ func DesdeFilas(filas [][]string) ([]TipoReparacion, error) {
 
 func Buscar(tipos []TipoReparacion, nombre string) (TipoReparacion, error) {
 	for _, candidato := range tipos {
-		if candidato.Nombre() == nombre {
+		if candidato.nombre == nombre {
 			return candidato, nil
 		}
 	}
