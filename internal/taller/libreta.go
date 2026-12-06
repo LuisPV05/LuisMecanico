@@ -19,30 +19,22 @@ type Libreta struct {
 	citas []Cita
 }
 
-func NuevaLibreta(tipos []TipoReparacion) *Libreta {
-	return &Libreta{tipos: slices.Clone(tipos)}
-}
-
 func Abrir(rutaCatalogo string) (*Libreta, error) {
 	tipos, err := Cargar(rutaCatalogo)
 	if err != nil {
 		return nil, err
 	}
-	return NuevaLibreta(tipos), nil
-}
-
-func (l *Libreta) Citas() []Cita {
-	return slices.Clone(l.citas)
+	return &Libreta{tipos: tipos}, nil
 }
 
 func (l *Libreta) contieneLaMisma(nueva Cita) bool {
 	return slices.ContainsFunc(l.citas, func(c Cita) bool {
-		return c.Inicio().Equal(nueva.Inicio()) && c.Tipo() == nueva.Tipo()
+		return c.inicio.Equal(nueva.inicio) && c.tipo == nueva.tipo
 	})
 }
 
 func (l *Libreta) validar(nueva Cita) error {
-	if err := ValidarInicio(nueva.Inicio()); err != nil {
+	if err := ValidarInicio(nueva.inicio); err != nil {
 		return err
 	}
 	if l.contieneLaMisma(nueva) {
@@ -52,10 +44,11 @@ func (l *Libreta) validar(nueva Cita) error {
 }
 
 func (l *Libreta) Apuntar(nombreTipo string, inicio time.Time) error {
-	nueva, err := CrearCita(l.tipos, nombreTipo, inicio)
+	tipo, err := Buscar(l.tipos, nombreTipo)
 	if err != nil {
 		return err
 	}
+	nueva := Cita{inicio: inicio, tipo: tipo}
 	if err := l.validar(nueva); err != nil {
 		return err
 	}
