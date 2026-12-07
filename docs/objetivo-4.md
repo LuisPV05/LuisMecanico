@@ -96,7 +96,7 @@ El enunciado pide seguir los principios F.I.R.S.T. y documentar cómo. Cada uno 
 
 El PMV es el Milestone 1: apuntar una cita cumpliendo todas las reglas de HU001, detectando el conflicto al organizar la cita y no cuando empieza la reparación.
 
-Ficheros del PMV, todos en `internal/taller` y cada uno con sus tests: `horario.go` y `jornada.go` (horario y jornada), `catalogo.go` y `tipo.go` (tipos de reparación), `cita.go`, `elevadores.go` y `libreta.go`. La libreta guarda el catálogo del taller y las citas, y su punto de entrada es `Libreta.Apuntar`.
+Ficheros del PMV, todos en `internal/taller` y cada uno con sus tests: `horario.go` y `jornada.go` (horario y jornada), `catalogo.go` (tipos de reparación), `cita.go`, `elevadores.go` y `libreta.go`. La libreta guarda el catálogo del taller y las citas, y su punto de entrada es `Libreta.Apuntar`.
 
 ### Tests que debe pasar
 
