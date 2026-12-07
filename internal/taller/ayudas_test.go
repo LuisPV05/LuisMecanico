@@ -7,7 +7,7 @@ func Fecha(dia, hora, minuto int) time.Time {
 }
 
 func Tipo(nombre string, minutos int, usaElevador bool) TipoReparacion {
-	return TipoReparacion{nombre: nombre, duracion: time.Duration(minutos) * time.Minute, usaElevador: usaElevador}
+	return TipoReparacion{nombreEnCatalogo: nombre, duracion: time.Duration(minutos) * time.Minute, usaElevador: usaElevador}
 }
 
 func CitaDe(inicio time.Time, minutos int) Cita {
