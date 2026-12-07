@@ -134,7 +134,7 @@ La planificación relativa al objetivo 1 se encuentra respectivamente en los sig
 
 ## La entidad: `Libreta`
 
-La entidad del modelo es `Libreta`, en [`internal/taller/libreta.go`](internal/taller/libreta.go). Guarda todas las citas del taller. Cada [`Cita`](internal/taller/cita.go) tiene un inicio y un tipo de reparación ([`TipoReparacion`](internal/taller/tipo.go): nombre, duración y si usa elevador). El horario del taller, de 8:00 a 21:00, está en [`horario.go`](internal/taller/horario.go) y los 3 elevadores en [`elevadores.go`](internal/taller/elevadores.go).
+La entidad del modelo es `Libreta`, en [`internal/taller/libreta.go`](internal/taller/libreta.go). Guarda todas las citas del taller. Cada [`Cita`](internal/taller/cita.go) tiene un inicio y un tipo de reparación: nombre, duración y si usa elevador. El horario del taller, de 8:00 a 21:00, está en [`horario.go`](internal/taller/horario.go) y los 3 elevadores en [`elevadores.go`](internal/taller/elevadores.go).
 
 [`elevadores.go`](internal/taller/elevadores.go) calcula cuántos elevadores están ocupados a la vez en un tramo de tiempo, y nunca pueden ser más de tres. `Libreta.Apuntar` apunta una cita solo si cumple las reglas de HU001: el tipo existe y tiene una duración válida, el día es de lunes a sábado entre las 8:00 y las 21:00, no hay otra cita igual y queda un elevador libre. Así el conflicto se detecta al organizar la cita y no cuando empieza la reparación. Si una regla falla, la libreta queda como estaba y se devuelve el error.
 
