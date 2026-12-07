@@ -7,6 +7,12 @@ type Cita struct {
 	tipo   TipoReparacion
 }
 
+type TipoReparacion struct {
+	nombreEnCatalogo string
+	duracion         time.Duration
+	usaElevador      bool
+}
+
 func (c Cita) Fin() time.Time {
 	return FinDeCita(c.inicio, c.tipo.duracion)
 }

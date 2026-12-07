@@ -100,7 +100,7 @@ func TestApuntarNuncaSuperaLosElevadores(t *testing.T) {
 	for _, minuto := range []int{0, 30} {
 		for hora := 8; hora < 21; hora++ {
 			for _, tipo := range tipos {
-				err := taller.Apuntar(tipo.nombre, Fecha(23, hora, minuto))
+				err := taller.Apuntar(tipo.nombreEnCatalogo, Fecha(23, hora, minuto))
 				if errors.Is(err, ErrSinElevadorLibre) {
 					rechazos++
 				}
