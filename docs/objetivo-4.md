@@ -6,15 +6,11 @@ Una aserción compara el resultado obtenido con el esperado y da un mensaje cuan
 
 ### Criterios
 
-Búsqueda: módulos de Go que ofrecen aserciones para tests, tanto los más usados como alternativas menos conocidas.
-
-Aceptación, hay que cumplir los dos:
-- No es una dependencia externa, porque la lista de errores frecuentes del objetivo 4 dice que no se puede usar ninguna biblioteca externa.
-- Hace las comparaciones que mis tests necesitan: errores, estructuras y fechas.
+Búsqueda: Investigar las herramientas de la biblioteca estándar de Go que permiten realizar aserciones en tests, especialmente para comparar errores, estructuras y fechas.
 
 ### Opciones
 
-Encontré testify, gomega, shoenig/test, quicktest, is, gotest.tools y alecthomas/assert. Todas son externas, así que ninguna cumple el primer criterio.
+Encontré testify, gomega, shoenig/test, quicktest, is, gotest.tools y alecthomas/assert. Todas son externas, por lo que ninguna se puede utilizar en el proyecto.
 
 La biblioteca estándar hace las tres comparaciones: `errors.Is` para errores, `reflect.DeepEqual` para estructuras y el método `Equal` de `time.Time` para fechas, con `t.Errorf` para el mensaje.
 
@@ -24,7 +20,7 @@ No uso biblioteca de aserciones. Comparo con `errors.Is`, `reflect.DeepEqual` y 
 
 ## Marco de test
 
-Un marco agrupa los tests en subtests y ofrece fixtures, que son las funciones que crean los objetos que usan varios tests. En Go lo trae la biblioteca estándar con `testing`, y hay marcos externos como testify/suite y ginkgo.
+Un marco de test permite organizar y ejecutar pruebas. Algunos también ofrecen mecanismos para preparar objetos compartidos entre tests, llamados fixtures. En Go lo trae la biblioteca estándar con `testing`, y hay marcos externos como testify/suite y ginkgo.
 
 ### Criterios
 
@@ -32,11 +28,11 @@ Búsqueda: marcos de test para Go, tanto los más usados como alternativas menos
 
 Aceptación, hay que cumplir los dos:
 - No es una dependencia externa, por la misma razón que en las aserciones.
-- Agrupa tests en subtests y permite fixtures. Mis tests usan tablas de casos con `t.Run` y funciones que crean el catálogo y la libreta de prueba.
+- Agrupa tests en subtests y permite preparar los objetos necesarios para las pruebas. Mis tests usan tablas de casos con `t.Run` y funciones que crean el catálogo y la libreta de prueba.
 
 ### Opciones
 
-- `testing`, de la biblioteca estándar: subtests con `t.Run` y fixtures con funciones normales. Cumple los dos criterios.
+- `testing`, de la biblioteca estándar: subtests con t.Run y funciones auxiliares para preparar los objetos de prueba. Cumple los dos criterios.
 - testify/suite: `suite.Run` y `SetupTest`. Es externo.
 - ginkgo: `Describe`, `It` y `BeforeEach`. Es externo.
 
@@ -53,7 +49,7 @@ Un test runner es el comando que busca los tests, los ejecuta y muestra el infor
 Búsqueda: programas de línea de comandos que ejecutan los tests de Go y muestran el informe, tanto los más usados como alternativas menos conocidas.
 
 Aceptación, hay que cumplir los tres:
-- Mantenimiento: ha publicado una versión en los 12 meses anteriores al 23-11-2026, el día de la consulta.
+- Mantenimiento: ha publicado una versión en los 12 meses anteriores al 4-12-2026, el día de la consulta.
 - Funciona con el directorio de fuentes en solo lectura, porque el objetivo 5 lo exige.
 - Informa de tests pasados y fallados, y de cobertura.
 
@@ -74,13 +70,13 @@ Un mismo test por opción, ejecutado con un usuario sin permisos de escritura en
 ![Comprobaciones de los test runners](../media/runner-medidas.png)
 
 - Solo lectura: `go test` y gotest pasan. Ginkgo falla porque copia el binario de test al directorio del paquete (`permission denied`). Compilando el test fuera con `go test -c -o` pasa, pero con dos comandos.
-- Informe: `go test` y gotest muestran pasados, fallados y cobertura. En ginkgo no miré la cobertura, porque falló antes.
+- Informe: `go test -cover` y gotest muestran tests pasados, fallados y cobertura. En ginkgo no miré la cobertura, porque falló antes.
 
 ![Ginkgo con el binario compilado fuera de los fuentes](../media/ginkgo-solo-lectura.png)
 
 ### Decisión
 
-Uso `go test`. Cumple los tres criterios y viene con Go. gotest también cumple los tres criterios, pero es una herramienta más y no comprobé nada que go test no haga ya. Descarto ginkgo porque falla con los fuentes en solo lectura, que es lo que exige el objetivo 5.
+Uso `go test -cover`. Cumple los tres criterios y viene con Go. gotest también cumple los tres criterios, pero es una herramienta más y no comprobé nada que go test no haga ya.
 
 ## Calidad de los tests
 
