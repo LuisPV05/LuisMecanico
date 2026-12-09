@@ -17,8 +17,8 @@ func abrirTaller(t *testing.T) *Libreta {
 }
 
 func TestApuntar(t *testing.T) {
-	const mantenimiento = "Mantenimiento básico"                                      // 45 min, usa elevador
-	const bateria = "Reemplazo de la batería principal y comprobación del alternador" // 30 min, no usa elevador
+	const mantenimiento = "Mantenimiento básico"                                     
+	const bateria = "Reemplazo de la batería principal y comprobación del alternador" 
 	casos := []struct {
 		nombre, matricula, tipo string
 		previas                 int
