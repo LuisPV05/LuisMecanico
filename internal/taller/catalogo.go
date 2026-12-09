@@ -10,10 +10,7 @@ import (
 	"time"
 )
 
-const columnasPorFila = 3
-
 var (
-	ErrTipoDesconocido     = errors.New("tipo de reparación desconocido")
 	ErrMinutosNoNumericos  = errors.New("los minutos no son un número")
 	ErrDuracionInvalida    = errors.New("la duración debe ser mayor que cero")
 	ErrUsaElevadorInvalido = errors.New("usa_elevador debe ser true o false")
@@ -31,74 +28,55 @@ func leerFilas(ruta string) ([][]string, error) {
 
 	lector := csv.NewReader(fichero)
 	lector.FieldsPerRecord = -1
-	if _, err := lector.Read(); err != nil {
+	filas, err := lector.ReadAll()
+	if err != nil {
 		return nil, err
 	}
-	return lector.ReadAll()
+	return filas[min(1, len(filas)):], nil
+}
+
+func leerDuracion(texto string) (time.Duration, error) {
+	minutos, err := strconv.Atoi(strings.TrimSpace(texto))
+	if err != nil {
+		return 0, ErrMinutosNoNumericos
+	}
+	if minutos <= 0 {
+		return 0, ErrDuracionInvalida
+	}
+	return time.Duration(minutos) * time.Minute, nil
 }
 
 func convertirFila(fila []string) (TipoReparacion, error) {
-	if len(fila) != columnasPorFila {
+	if len(fila) != 3 {
 		return TipoReparacion{}, ErrFilaIncompleta
 	}
-
 	nombre := strings.TrimSpace(fila[0])
 	if nombre == "" {
 		return TipoReparacion{}, ErrNombreVacio
 	}
-
-	minutos, err := strconv.Atoi(strings.TrimSpace(fila[1]))
+	duracion, err := leerDuracion(fila[1])
 	if err != nil {
-		return TipoReparacion{}, ErrMinutosNoNumericos
+		return TipoReparacion{}, err
 	}
-	if minutos <= 0 {
-		return TipoReparacion{}, ErrDuracionInvalida
-	}
-
-	var usaElevador bool
-	switch strings.TrimSpace(fila[2]) {
-	case "true":
-		usaElevador = true
-	case "false":
-		usaElevador = false
-	default:
+	usaElevador, err := strconv.ParseBool(strings.TrimSpace(fila[2]))
+	if err != nil {
 		return TipoReparacion{}, ErrUsaElevadorInvalido
 	}
-
-	return TipoReparacion{nombreEnCatalogo: nombre, duracion: time.Duration(minutos) * time.Minute, usaElevador: usaElevador}, nil
+	return TipoReparacion{nombre, duracion, usaElevador}, nil
 }
 
-func DesdeFilas(filas [][]string) ([]TipoReparacion, error) {
-	tipos := make([]TipoReparacion, 0, len(filas))
-	vistos := make(map[string]struct{}, len(filas))
+func tiposDesdeFilas(filas [][]string) (map[string]TipoReparacion, error) {
+	tipos := make(map[string]TipoReparacion, len(filas))
 	for i, fila := range filas {
 		// i+2: la línea 1 del CSV es la cabecera.
-		convertido, err := convertirFila(fila)
+		tipo, err := convertirFila(fila)
 		if err != nil {
-			return nil, fmt.Errorf("fila %d: %w", i+2, err)
+			return nil, fmt.Errorf("línea %d: %w", i+2, err)
 		}
-		if _, repetido := vistos[convertido.nombreEnCatalogo]; repetido {
-			return nil, fmt.Errorf("fila %d: %w", i+2, ErrNombreRepetido)
+		if _, repetido := tipos[tipo.nombreEnCatalogo]; repetido {
+			return nil, fmt.Errorf("línea %d: %w", i+2, ErrNombreRepetido)
 		}
-		vistos[convertido.nombreEnCatalogo] = struct{}{}
-		tipos = append(tipos, convertido)
+		tipos[tipo.nombreEnCatalogo] = tipo
 	}
 	return tipos, nil
-}
-
-func Buscar(tipos []TipoReparacion, nombre string) (TipoReparacion, error) {
-	for _, candidato := range tipos {
-		if candidato.nombreEnCatalogo == nombre {
-			return candidato, nil
-		}
-	}
-	return TipoReparacion{}, ErrTipoDesconocido
-}
-
-func Cargar(ruta string) ([]TipoReparacion, error) {
-	filas, err := leerFilas(ruta)
-	if err != nil {
-		return nil, err
-	}
-	return DesdeFilas(filas)
 }
