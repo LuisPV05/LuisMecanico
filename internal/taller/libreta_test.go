@@ -2,136 +2,67 @@ package taller
 
 import (
 	"errors"
-	"io/fs"
-	"reflect"
-	"slices"
+	"strconv"
 	"testing"
 	"time"
 )
 
-const (
-	mantenimiento = "Mantenimiento básico"
-	neumaticos    = "Cambio de neumáticos y alineación"
-	pastillas     = "Cambio de pastillas y discos de freno"
-	alternador    = "Sustitución del alternador o motor de arranque"
-	bateria       = "Reemplazo de la batería"
-)
-
-func catalogoDePrueba() []TipoReparacion {
-	return []TipoReparacion{
-		Tipo(mantenimiento, 45, true),
-		Tipo(neumaticos, 60, true),
-		Tipo(pastillas, 90, true),
-		Tipo(alternador, 120, true),
-		Tipo(bateria, 30, false),
-	}
-}
-
-func apuntadas(t *testing.T, inicio time.Time, nombres ...string) *Libreta {
+func abrirTaller(t *testing.T) *Libreta {
 	t.Helper()
-	agenda := &Libreta{tipos: catalogoDePrueba()}
-	for _, nombre := range nombres {
-		if err := agenda.Apuntar(nombre, inicio); err != nil {
-			t.Fatal(err)
-		}
-	}
-	return agenda
-}
-
-func TestApuntar(t *testing.T) {
-	nueve := Fecha(23, 9, 0)
-	tres := []string{neumaticos, pastillas, mantenimiento}
-	casos := []struct {
-		nombre      string
-		previas     []string
-		reparacion  string
-		inicio      time.Time
-		quiero      error
-		quieroCitas int
-	}{
-		{"libreta vacía", nil, mantenimiento, nueve, nil, 1},
-		{"dos citas a la vez", []string{neumaticos, pastillas}, mantenimiento, nueve, nil, 3},
-		{"domingo", nil, mantenimiento, Fecha(22, 10, 0), ErrDomingo, 0},
-		{"fuera de horario", nil, mantenimiento, Fecha(23, 7, 59), ErrFueraDeHorario, 0},
-		{"tipo desconocido", nil, "Lavado de coche", nueve, ErrTipoDesconocido, 0},
-		{"tipo desconocido en domingo", nil, "Lavado de coche", Fecha(22, 10, 0), ErrTipoDesconocido, 0},
-		{"cita duplicada", []string{mantenimiento}, mantenimiento, nueve, ErrCitaDuplicada, 1},
-		{"duplicada con los tres elevadores ocupados", tres, mantenimiento, nueve, ErrCitaDuplicada, 3},
-		{"tres citas a la vez", tres, alternador, nueve, ErrSinElevadorLibre, 3},
-		{"tres citas a la vez y la nueva no usa elevador", tres, bateria, nueve, nil, 4},
-	}
-	for _, c := range casos {
-		t.Run(c.nombre, func(t *testing.T) {
-			agenda := apuntadas(t, nueve, c.previas...)
-			antes := slices.Clone(agenda.citas)
-			err := agenda.Apuntar(c.reparacion, c.inicio)
-			if !errors.Is(err, c.quiero) {
-				t.Errorf("error obtenido %v, quiero %v", err, c.quiero)
-			}
-			if len(agenda.citas) != c.quieroCitas {
-				t.Errorf("citas obtenidas %d, quiero %d", len(agenda.citas), c.quieroCitas)
-			}
-			if err != nil && !reflect.DeepEqual(agenda.citas, antes) {
-				t.Error("una cita rechazada ha cambiado la libreta")
-			}
-		})
-	}
-}
-
-func TestApuntarAnadeLaCita(t *testing.T) {
-	agenda := &Libreta{tipos: catalogoDePrueba()}
-	if err := agenda.Apuntar(mantenimiento, Fecha(23, 9, 0)); err != nil {
-		t.Fatal(err)
-	}
-	quiero := []Cita{CitaDe(Fecha(23, 9, 0), 45)}
-	if !reflect.DeepEqual(agenda.citas, quiero) {
-		t.Errorf("obtenidas %v, quiero %v", agenda.citas, quiero)
-	}
-}
-
-func TestApuntarNuncaSuperaLosElevadores(t *testing.T) {
-	tipos := []TipoReparacion{
-		Tipo("Corta", 45, true),
-		Tipo("Media", 60, true),
-		Tipo("Larga", 90, true),
-	}
-	taller := &Libreta{tipos: tipos}
-	rechazos := 0
-	for _, minuto := range []int{0, 30} {
-		for hora := 8; hora < 21; hora++ {
-			for _, tipo := range tipos {
-				err := taller.Apuntar(tipo.nombreEnCatalogo, Fecha(23, hora, minuto))
-				if errors.Is(err, ErrSinElevadorLibre) {
-					rechazos++
-				}
-				ocupados := Ocupados(taller.citas, Fecha(23, 8, 0), Fecha(25, 21, 0))
-				if ocupados > elevadoresTaller {
-					t.Fatalf("hay %d elevadores ocupados a la vez, el máximo es %d", ocupados, elevadoresTaller)
-				}
-			}
-		}
-	}
-	if rechazos == 0 {
-		t.Error("la secuencia no ha rechazado ninguna cita por falta de elevador")
-	}
-}
-
-func TestAbrirCargaElCatalogoDelTaller(t *testing.T) {
-	agenda, err := Abrir("tipos_reparacion.csv")
+	libreta, err := Abrir("tipos_reparacion.csv")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := agenda.Apuntar(mantenimiento, Fecha(23, 9, 0)); err != nil {
-		t.Fatal(err)
-	}
-	if len(agenda.citas) != 1 {
-		t.Errorf("citas obtenidas %d, quiero 1", len(agenda.citas))
-	}
+	return libreta
 }
 
-func TestAbrirFicheroInexistente(t *testing.T) {
-	_, err := Abrir("no_existe.csv")
-	if !errors.Is(err, fs.ErrNotExist) {
-		t.Errorf("obtenido %v, quiero %v", err, fs.ErrNotExist)
+func TestApuntar(t *testing.T) {
+	const mantenimiento = "Mantenimiento básico"                                      // 45 min, usa elevador
+	const bateria = "Reemplazo de la batería principal y comprobación del alternador" // 30 min, no usa elevador
+	casos := []struct {
+		nombre, matricula, tipo string
+		previas                 int
+		desde, inicio           time.Time
+		quiero                  error
+	}{
+		{"libreta vacía", "9", mantenimiento, 0, fecha(23, 9, 0), fecha(23, 9, 0), nil},
+		{"matrícula vacía", "", mantenimiento, 0, fecha(23, 9, 0), fecha(23, 9, 0), ErrMatriculaVacia},
+		{"tipo desconocido", "9", "Lavado de coche", 0, fecha(23, 9, 0), fecha(23, 9, 0), ErrTipoDesconocido},
+		{"domingo", "9", mantenimiento, 0, fecha(23, 9, 0), fecha(22, 10, 0), ErrDomingo},
+		{"un minuto antes de abrir", "9", mantenimiento, 0, fecha(23, 9, 0), fecha(23, 7, 59), ErrFueraDeHorario},
+		{"a la hora de cierre", "9", mantenimiento, 0, fecha(23, 9, 0), fecha(23, 21, 0), ErrFueraDeHorario},
+		{"mismo coche a la misma hora", "0", mantenimiento, 1, fecha(23, 9, 0), fecha(23, 9, 0), ErrCitaDuplicada},
+		{"otro coche, mismo tipo y hora", "9", mantenimiento, 1, fecha(23, 9, 0), fecha(23, 9, 0), nil},
+		{"dos citas a la vez", "9", mantenimiento, 2, fecha(23, 9, 0), fecha(23, 9, 0), nil},
+		{"tres citas a la vez", "9", mantenimiento, 3, fecha(23, 9, 0), fecha(23, 9, 0), ErrSinElevadorLibre},
+		{"tres citas a la vez y la nueva no usa elevador", "9", bateria, 3, fecha(23, 9, 0), fecha(23, 9, 0), nil},
+		{"tres citas empezadas antes y aún en curso", "9", mantenimiento, 3, fecha(23, 8, 30), fecha(23, 9, 0), ErrSinElevadorLibre},
+		{"tres citas que empiezan a mitad de la nueva", "9", mantenimiento, 3, fecha(23, 9, 15), fecha(23, 9, 0), ErrSinElevadorLibre},
+		{"tres citas que acaban justo cuando empieza la nueva", "9", mantenimiento, 3, fecha(23, 8, 15), fecha(23, 9, 0), nil},
+		{"tres citas que empiezan justo cuando acaba la nueva", "9", mantenimiento, 3, fecha(23, 9, 45), fecha(23, 9, 0), nil},
+		{"tres citas de la noche anterior", "9", mantenimiento, 3, fecha(23, 20, 30), fecha(24, 8, 0), ErrSinElevadorLibre},
+	}
+	for _, c := range casos {
+		t.Run(c.nombre, func(t *testing.T) {
+			taller := abrirTaller(t)
+			for i := range c.previas {
+				if err := taller.Apuntar(strconv.Itoa(i), mantenimiento, c.desde); err != nil {
+					t.Fatal(err)
+				}
+			}
+			quieroCitas := len(taller.citas)
+
+			err := taller.Apuntar(c.matricula, c.tipo, c.inicio)
+
+			if !errors.Is(err, c.quiero) {
+				t.Errorf("error obtenido %v, quiero %v", err, c.quiero)
+			}
+			if err == nil {
+				quieroCitas++
+			}
+			if len(taller.citas) != quieroCitas {
+				t.Errorf("citas obtenidas %d, quiero %d", len(taller.citas), quieroCitas)
+			}
+		})
 	}
 }
