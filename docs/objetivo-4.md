@@ -85,32 +85,33 @@ El enunciado pide seguir los principios F.I.R.S.T. y documentar cómo. Cada uno 
 - Independientes: `go test -shuffle=on -count=10 ./...` pasa con los tests en orden aleatorio (`ok`, 0,048 s).
 - Repetibles: `go test -count=2 ./...` pasa, `grep` no encuentra `time.Now` ni `net/http` en el código y `git status` queda vacío.
 - Rápidos: el paquete tarda menos de 1 s con `go test -count=1 ./...`. Tarda 0,016 s.
-- Autovalidables: romper una regla a propósito hace fallar un test. Al cambiar `>=` por `>` en `elevadores.go` fallan `TestComprobar`, `TestApuntar` y `TestApuntarNuncaSuperaLosElevadores`, y al restaurarlo pasan.
-- Oportunos: en `git log` el commit de los tests va antes que el del código, por ejemplo `1b6f06f` antes de `b099e30`, en la parte del horario.
+- Autovalidables: romper una regla a propósito hace fallar un test. Al cambiar `>=` por `>` en `libreta.go` (la regla de los tres elevadores) fallan cuatro casos de `TestApuntar` («tres citas a la vez», «tres citas empezadas antes y aún en curso», «tres citas que empiezan a mitad de la nueva» y «tres citas de la noche anterior»), y al restaurarlo pasan.
 
 ## Producto mínimo viable (PMV)
 
 El PMV es el Milestone 1: apuntar una cita cumpliendo todas las reglas de HU001, detectando el conflicto al organizar la cita y no cuando empieza la reparación.
 
-Ficheros del PMV, todos en `internal/taller` y cada uno con sus tests: `horario.go` y `jornada.go` (horario y jornada), `catalogo.go` (tipos de reparación), `cita.go`, `elevadores.go` y `libreta.go`. La libreta guarda el catálogo del taller y las citas, y su punto de entrada es `Libreta.Apuntar`.
+Ficheros del PMV, todos en `internal/taller`: `jornada.go` (horario y calendario), `catalogo.go` (carga de tipos de reparación), `cita.go` y `libreta.go`. Cada uno tiene sus tests: `jornada_test.go`, `catalogo_test.go` y `libreta_test.go`, que también prueba `cita.go` a través de `Apuntar`. La libreta guarda el catálogo del taller y las citas, y su punto de entrada es `Libreta.Apuntar`.
 
 ### Tests que debe pasar
 
 El PMV está terminado cuando `just test` pasa y estos comportamientos tienen test:
 - Apuntar en una libreta vacía añade la cita.
+- Una cita con la matrícula vacía se rechaza (`ErrMatriculaVacia`).
 - Una cita en domingo se rechaza (`ErrDomingo`).
 - Una cita fuera de las 8:00 a 21:00 se rechaza (`ErrFueraDeHorario`).
 - Un tipo que no está en el catálogo se rechaza (`ErrTipoDesconocido`).
-- Una cita con el mismo inicio y tipo que otra se rechaza (`ErrCitaDuplicada`).
-- Con los tres elevadores ocupados a la vez, una cita que necesita elevador se rechaza (`ErrSinElevadorLibre`).
+- Un coche que ya tiene cita a esa hora se rechaza (`ErrCitaDuplicada`).
+- Dos coches distintos con el mismo tipo y la misma hora se apuntan mientras queden elevadores.
+- Con los tres elevadores ocupados a la vez, una cita que necesita elevador se rechaza (`ErrSinElevadorLibre`). Esto vale si las otras tres empezaron antes, empiezan a mitad de la nueva o vienen de la noche anterior.
 - Con los tres elevadores ocupados, una cita que no usa elevador se apunta.
+- Una cita que empieza justo cuando otra acaba, o acaba justo cuando otra empieza, no la molesta.
 - Una reparación larga sigue en la siguiente jornada y se salta el domingo.
-- Tras cualquier secuencia de citas, nunca hay más de tres elevadores ocupados a la vez.
 - Rechazar una cita no cambia la libreta.
+- El catálogo rechaza las filas inválidas (minutos, `usa_elevador`, nombre vacío o repetido, columnas) e indica la línea del error.
 
 ### Niveles de test
 
-- Unitarios: funciones puras, con tablas de casos.
+- Unitarios: el cálculo del fin de una cita (`finDeCita`) y la conversión de las filas del catálogo (`tiposDesdeFilas`), con tablas de casos.
 - Integración: `Libreta.Apuntar` junta las reglas del horario, el catálogo y los elevadores, y `Abrir` se prueba con el fichero real `tipos_reparacion.csv`.
-- De propiedad: una secuencia larga de citas comprueba que nunca se superan los tres elevadores.
 - No hay tests de interfaz ni de extremo a extremo: el PMV no tiene interfaz.
