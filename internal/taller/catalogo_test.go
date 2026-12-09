@@ -3,12 +3,12 @@ package taller
 import (
 	"errors"
 	"io/fs"
-	"reflect"
 	"strings"
 	"testing"
+	"time"
 )
 
-func TestDesdeFilasInvalidas(t *testing.T) {
+func TestTiposDesdeFilasInvalidas(t *testing.T) {
 	casos := []struct {
 		nombre string
 		filas  [][]string
@@ -24,75 +24,36 @@ func TestDesdeFilasInvalidas(t *testing.T) {
 	}
 	for _, c := range casos {
 		t.Run(c.nombre, func(t *testing.T) {
-			_, err := DesdeFilas(c.filas)
-			if !errors.Is(err, c.quiero) {
+			if _, err := tiposDesdeFilas(c.filas); !errors.Is(err, c.quiero) {
 				t.Errorf("obtenido %v, quiero %v", err, c.quiero)
 			}
 		})
 	}
 }
 
-func TestDesdeFilasIndicaLaLineaDelError(t *testing.T) {
+func TestTiposDesdeFilasIndicaLaLineaDelError(t *testing.T) {
 	filas := [][]string{
 		{"Mantenimiento básico", "45", "true"},
 		{"Cambio de neumáticos y alineación", "abc", "true"},
 	}
-	_, err := DesdeFilas(filas)
-	if err == nil || !strings.Contains(err.Error(), "fila 3") {
-		t.Errorf("obtenido %v, quiero un error que mencione fila 3", err)
+	_, err := tiposDesdeFilas(filas)
+	if err == nil || !strings.Contains(err.Error(), "línea 3") {
+		t.Errorf("obtenido %v, quiero un error que mencione la línea 3", err)
 	}
 }
 
-func TestBuscar(t *testing.T) {
-	tipos := []TipoReparacion{
-		Tipo("Mantenimiento básico", 45, true),
-		Tipo("Sustitución de amortiguadores", 150, true),
+func TestAbrirCargaElCatalogoDelTaller(t *testing.T) {
+	taller := abrirTaller(t)
+	if len(taller.tipos) != 10 {
+		t.Errorf("tipos obtenidos %d, quiero 10", len(taller.tipos))
 	}
-	casos := []struct {
-		nombre    string
-		quiero    TipoReparacion
-		quieroErr error
-	}{
-		{"Sustitución de amortiguadores", Tipo("Sustitución de amortiguadores", 150, true), nil},
-		{"Lavado de coche", TipoReparacion{}, ErrTipoDesconocido},
-	}
-	for _, c := range casos {
-		t.Run(c.nombre, func(t *testing.T) {
-			obtenido, err := Buscar(tipos, c.nombre)
-			if !errors.Is(err, c.quieroErr) {
-				t.Errorf("error obtenido %v, quiero %v", err, c.quieroErr)
-			}
-			if !reflect.DeepEqual(obtenido, c.quiero) {
-				t.Errorf("obtenido %v, quiero %v", obtenido, c.quiero)
-			}
-		})
+	if motor := taller.tipos["Sustitución completa del motor"]; motor.duracion != 39*time.Hour || !motor.usaElevador {
+		t.Errorf("obtenido %v, quiero 39 h y elevador", motor)
 	}
 }
 
-func TestCargar(t *testing.T) {
-	quiero := []TipoReparacion{
-		Tipo("Mantenimiento básico", 45, true),
-		Tipo("Cambio de pastillas y discos de freno", 90, true),
-		Tipo("Cambio de neumáticos y alineación", 60, true),
-		Tipo("Cambio de kit de distribución (Bomba de agua y correas)", 240, true),
-		Tipo("Reparación del sistema de embrague", 300, true),
-		Tipo("Sustitución del alternador o motor de arranque", 120, true),
-		Tipo("Diagnóstico y reparación de falla eléctrica (Cortocircuito o sensor defectuoso)", 180, true),
-		Tipo("Reemplazo de la batería principal y comprobación del alternador", 30, false),
-		Tipo("Sustitución de amortiguadores (Suspensión delantera o trasera)", 150, true),
-		Tipo("Sustitución completa del motor", 2340, true),
-	}
-	obtenido, err := Cargar("tipos_reparacion.csv")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !reflect.DeepEqual(obtenido, quiero) {
-		t.Errorf("obtenido %v, quiero %v", obtenido, quiero)
-	}
-}
-
-func TestCargarFicheroInexistente(t *testing.T) {
-	_, err := Cargar("no_existe.csv")
+func TestAbrirFicheroInexistente(t *testing.T) {
+	_, err := Abrir("no_existe.csv")
 	if !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("obtenido %v, quiero %v", err, fs.ErrNotExist)
 	}
