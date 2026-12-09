@@ -68,7 +68,6 @@ func convertirFila(fila []string) (TipoReparacion, error) {
 func tiposDesdeFilas(filas [][]string) (map[string]TipoReparacion, error) {
 	tipos := make(map[string]TipoReparacion, len(filas))
 	for i, fila := range filas {
-		// i+2: la línea 1 del CSV es la cabecera.
 		tipo, err := convertirFila(fila)
 		if err != nil {
 			return nil, fmt.Errorf("línea %d: %w", i+2, err)
