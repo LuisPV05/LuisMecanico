@@ -2,13 +2,30 @@ package taller
 
 import "time"
 
-type Cita struct {
-	inicio time.Time
-	tipo   TipoReparacion
-}
-
 type TipoReparacion struct {
 	nombreEnCatalogo string
 	duracion         time.Duration
 	usaElevador      bool
+}
+
+type Cita struct {
+	matricula string
+	inicio    time.Time
+	tipo      TipoReparacion
+}
+
+func (c Cita) fin() time.Time {
+	return finDeCita(c.inicio, c.tipo.duracion)
+}
+
+func (c Cita) abarca(momento time.Time) bool {
+	return !momento.Before(c.inicio) && momento.Before(c.fin())
+}
+
+func (c Cita) ocupaElevadorEn(momento time.Time) bool {
+	return c.tipo.usaElevador && c.abarca(momento)
+}
+
+func (c Cita) mismaReserva(otra Cita) bool {
+	return c.matricula == otra.matricula && c.inicio.Equal(otra.inicio)
 }

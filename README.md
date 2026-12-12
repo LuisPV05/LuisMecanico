@@ -121,6 +121,7 @@ Para la solucíon, esta en comprender el foco del problema y definir correctamen
 
 La documentación relativa al objetivo 0 se encuentra [aquí](docs/objetivo-0.md).
 La justificación de las herramientas que automatizan las tareas del proyecto (objetivo 3) se encuentra [aquí](docs/objetivo-3.md).
+La justificación de las herramientas de test (objetivo 4) se encuentra [aquí](docs/objetivo-4.md).
 
 ## Planificación
 
@@ -133,9 +134,19 @@ La planificación relativa al objetivo 1 se encuentra respectivamente en los sig
 
 ## La entidad: `Libreta`
 
-La entidad del modelo es `Libreta`, en [`internal/taller/libreta.go`](internal/taller/libreta.go). Es el único sitio donde están todas las citas del taller. Cada [`Cita`](internal/taller/cita.go) tiene un inicio y un tipo de reparación (nombre, duración y si usa elevador). El horario del taller (de 8:00 a 21:00) y el número de elevadores (3) son constantes de la propia libreta.
+La entidad del modelo es `Libreta`, en [`internal/taller/libreta.go`](internal/taller/libreta.go). Guarda todas las citas del taller y el catálogo de tipos de reparación, y es la única que las modifica. Cada [`Cita`](internal/taller/cita.go) tiene la matrícula del coche, un inicio y un tipo de reparación: nombre, duración y si usa elevador. El horario del taller, de 8:00 a 21:00, y los 3 elevadores son constantes de `libreta.go`. Las cuentas de calendario (cuándo acaba una cita, el cierre y la apertura siguiente) están en [`jornada.go`](internal/taller/jornada.go).
 
-Dentro del servicio, de la libreta saldrá qué elevadores están ocupados en cada momento, que nunca pueden ser más de tres. Así se detectará el conflicto al organizar la cita y no cuando empieza la reparación. Por ahora es solo el modelo: la lógica llega en el Milestone 1.
+La libreta se crea con `Abrir`, que lee el catálogo de [`tipos_reparacion.csv`](internal/taller/tipos_reparacion.csv) en [`catalogo.go`](internal/taller/catalogo.go). El CSV solo se lee, nunca se modifica. Al cargarlo se rechazan las filas con un nombre vacío o repetido, unos minutos que no son un número o no son mayores que cero, un `usa_elevador` que no es booleano y un número de columnas distinto de tres. El error indica la línea del CSV.
+
+`Libreta.Apuntar(matrícula, tipo, inicio)` apunta una cita solo si cumple las reglas de HU001: el tipo existe en el catálogo, la matrícula no está vacía, el día es de lunes a sábado entre las 8:00 y las 21:00, ese coche no tiene ya una cita a esa hora y queda un elevador libre durante toda la reparación. Así el conflicto se detecta al organizar la cita y no cuando empieza la reparación. Si una regla falla, la libreta queda como estaba y se devuelve el error.
+
+Decisiones del modelo:
+
+- El elevador es el único recurso modelado, porque es el único que se usa de forma continua durante toda la reparación. Las herramientas de mano y las neumáticas se usan de forma puntual y no provocan esperas.
+- La duración de cada tipo es fija. Cuando el taller da un rango ("2 a 3 horas") se usa el extremo alto.
+- Una reparación que no acaba al cerrar continúa en la apertura siguiente, saltando los domingos, y el elevador sigue ocupado. Por eso 2340 minutos, tres jornadas de 13 horas, son los "2 a 3 días laborables" de la sustitución del motor.
+- Dos coches distintos pueden apuntarse al mismo tipo a la misma hora mientras queden elevadores. Dos citas son la misma solo si coinciden matrícula e inicio.
+- La hora de inicio se recibe en la hora local del taller.
 
 ## Instalación y tareas
 
@@ -156,6 +167,7 @@ Después, desde la raíz del repositorio:
 
 ```bash
 just check     # comprueba la sintaxis de los fuentes
+just test      # ejecuta los tests
 just --list    # lista las tareas
 ```
 
@@ -166,3 +178,13 @@ just check
 ```
 
 Ejecuta `gofmt -e` sobre todo el repositorio, incluida `internal/taller/libreta.go`. Informa de los errores de sintaxis y de nada más: no comprueba tipos, formato ni estilo, ni ejecuta tests. Si hay un error de sintaxis, lo muestra y termina con error; si todo es correcto, no imprime nada.
+
+### Ejecutar los tests
+
+```bash
+just test
+```
+
+Ejecuta `go test ./...`, que lanza todos los tests del proyecto con el paquete `testing` de la biblioteca estándar de Go. No hace falta instalar nada más que Go. Si todo es correcto, imprime `ok` por cada paquete; si algún test falla, lo muestra y termina con error.
+
+El test de referencia está declarado en `iv.yaml` (`test:`) y es `internal/taller/libreta_test.go`. `TestApuntar` comprueba las reglas de HU001 al apuntar una cita: matrícula vacía, tipo desconocido, domingo, fuera de horario, mismo coche a la misma hora y todos los casos de elevadores (tres a la vez, justo al acabar, justo al empezar y de la noche anterior). Usa el catálogo real del taller, que solo lee. En cada caso también comprueba que rechazar una cita no cambia la libreta. El cálculo del fin de una cita está en `jornada_test.go` y la carga del catálogo, con sus errores, en `catalogo_test.go`.
