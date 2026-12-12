@@ -16,9 +16,22 @@ func abrirTaller(t *testing.T) *Libreta {
 	return libreta
 }
 
-func TestApuntar(t *testing.T) {
-	const mantenimiento = "Mantenimiento básico"                                     
-	const bateria = "Reemplazo de la batería principal y comprobación del alternador" 
+func TestLibreta(t *testing.T) {
+	t.Parallel()
+	pruebas := map[string]func(*testing.T){
+		"gestionar apuntar citas": probarApuntar,
+	}
+	for nombre, probar := range pruebas {
+		t.Run(nombre, func(t *testing.T) {
+			t.Parallel()
+			probar(t)
+		})
+	}
+}
+
+func probarApuntar(t *testing.T) {
+	const mantenimiento = "Mantenimiento básico"
+	const bateria = "Reemplazo de la batería principal y comprobación del alternador"
 	casos := []struct {
 		nombre, matricula, tipo string
 		previas                 int
@@ -27,11 +40,11 @@ func TestApuntar(t *testing.T) {
 	}{
 		{"libreta vacía", "9", mantenimiento, 0, fecha(23, 9, 0), fecha(23, 9, 0), nil},
 		{"matrícula vacía", "", mantenimiento, 0, fecha(23, 9, 0), fecha(23, 9, 0), ErrMatriculaVacia},
-		{"tipo desconocido", "9", "Lavado de coche", 0, fecha(23, 9, 0), fecha(23, 9, 0), ErrTipoDesconocido},
+		{"tipo desconocido", "9", "Lavado de coche", 0, fecha(23, 9, 0), fecha(23, 9, 0), ErrTipoDesconocido{}},
 		{"domingo", "9", mantenimiento, 0, fecha(23, 9, 0), fecha(22, 10, 0), ErrDomingo},
 		{"un minuto antes de abrir", "9", mantenimiento, 0, fecha(23, 9, 0), fecha(23, 7, 59), ErrFueraDeHorario},
 		{"a la hora de cierre", "9", mantenimiento, 0, fecha(23, 9, 0), fecha(23, 21, 0), ErrFueraDeHorario},
-		{"mismo coche a la misma hora", "0", mantenimiento, 1, fecha(23, 9, 0), fecha(23, 9, 0), ErrCitaDuplicada},
+		{"mismo coche a la misma hora", "0", mantenimiento, 1, fecha(23, 9, 0), fecha(23, 9, 0), ErrCitaDuplicada{}},
 		{"otro coche, mismo tipo y hora", "9", mantenimiento, 1, fecha(23, 9, 0), fecha(23, 9, 0), nil},
 		{"dos citas a la vez", "9", mantenimiento, 2, fecha(23, 9, 0), fecha(23, 9, 0), nil},
 		{"tres citas a la vez", "9", mantenimiento, 3, fecha(23, 9, 0), fecha(23, 9, 0), ErrSinElevadorLibre},
@@ -45,7 +58,7 @@ func TestApuntar(t *testing.T) {
 	for _, c := range casos {
 		t.Run(c.nombre, func(t *testing.T) {
 			taller := abrirTaller(t)
-			for i := range c.previas {
+			for i := 0; i < c.previas; i++ {
 				if err := taller.Apuntar(strconv.Itoa(i), mantenimiento, c.desde); err != nil {
 					t.Fatal(err)
 				}
