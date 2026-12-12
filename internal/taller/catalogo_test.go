@@ -8,7 +8,23 @@ import (
 	"time"
 )
 
-func TestTiposDesdeFilasInvalidas(t *testing.T) {
+func TestCatalogo(t *testing.T) {
+	t.Parallel()
+	pruebas := map[string]func(*testing.T){
+		"tipos desde filas inválidas":        probarTiposDesdeFilasInvalidas,
+		"indica la línea del error":          probarTiposDesdeFilasIndicaLaLineaDelError,
+		"abrir carga el catálogo del taller": probarAbrirCargaElCatalogoDelTaller,
+		"abrir fichero inexistente":          probarAbrirFicheroInexistente,
+	}
+	for nombre, probar := range pruebas {
+		t.Run(nombre, func(t *testing.T) {
+			t.Parallel()
+			probar(t)
+		})
+	}
+}
+
+func probarTiposDesdeFilasInvalidas(t *testing.T) {
 	casos := []struct {
 		nombre string
 		filas  [][]string
@@ -31,7 +47,7 @@ func TestTiposDesdeFilasInvalidas(t *testing.T) {
 	}
 }
 
-func TestTiposDesdeFilasIndicaLaLineaDelError(t *testing.T) {
+func probarTiposDesdeFilasIndicaLaLineaDelError(t *testing.T) {
 	filas := [][]string{
 		{"Mantenimiento básico", "45", "true"},
 		{"Cambio de neumáticos y alineación", "abc", "true"},
@@ -42,7 +58,7 @@ func TestTiposDesdeFilasIndicaLaLineaDelError(t *testing.T) {
 	}
 }
 
-func TestAbrirCargaElCatalogoDelTaller(t *testing.T) {
+func probarAbrirCargaElCatalogoDelTaller(t *testing.T) {
 	taller := abrirTaller(t)
 	if len(taller.tipos) != 10 {
 		t.Errorf("tipos obtenidos %d, quiero 10", len(taller.tipos))
@@ -52,7 +68,7 @@ func TestAbrirCargaElCatalogoDelTaller(t *testing.T) {
 	}
 }
 
-func TestAbrirFicheroInexistente(t *testing.T) {
+func probarAbrirFicheroInexistente(t *testing.T) {
 	_, err := Abrir("no_existe.csv")
 	if !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("obtenido %v, quiero %v", err, fs.ErrNotExist)
