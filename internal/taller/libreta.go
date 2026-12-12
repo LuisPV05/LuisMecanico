@@ -2,6 +2,7 @@ package taller
 
 import (
 	"errors"
+	"fmt"
 	"slices"
 	"time"
 )
@@ -13,11 +14,24 @@ const (
 )
 
 var (
-	ErrTipoDesconocido  = errors.New("tipo de reparación desconocido")
 	ErrMatriculaVacia   = errors.New("la matrícula está vacía")
-	ErrCitaDuplicada    = errors.New("ese coche ya tiene una cita a esa hora")
 	ErrSinElevadorLibre = errors.New("no hay ningún elevador libre")
 )
+
+type ErrTipoDesconocido string
+
+func (e ErrTipoDesconocido) Error() string {
+	return fmt.Sprintf("tipo de reparación desconocido: %s", e.Tipo)
+}
+
+type ErrCitaDuplicada struct {
+	Matricula string
+	Hora      time.Time
+}
+
+func (e ErrCitaDuplicada) Error() string {
+	return fmt.Sprintf("el coche con matrícula %s ya tiene una cita a las %s", e.Matricula, e.Hora.Format("15:04"))
+}
 
 type Libreta struct {
 	tipos map[string]TipoReparacion
@@ -27,11 +41,11 @@ type Libreta struct {
 func Abrir(rutaCatalogo string) (*Libreta, error) {
 	filas, err := leerFilas(rutaCatalogo)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("abrir libreta: error al leer filas del catálogo %s: %w", rutaCatalogo, err)
 	}
 	tipos, err := tiposDesdeFilas(filas)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("abrir libreta: error al procesar tipos desde filas: %w", err)
 	}
 	return &Libreta{tipos: tipos}, nil
 }
@@ -39,11 +53,11 @@ func Abrir(rutaCatalogo string) (*Libreta, error) {
 func (l *Libreta) Apuntar(matricula, nombreTipo string, inicio time.Time) error {
 	tipo, err := l.buscarTipo(nombreTipo)
 	if err != nil {
-		return err
+		return fmt.Errorf("apuntar cita: %w", err)
 	}
 	nueva := Cita{matricula, inicio, tipo}
 	if err := l.validar(nueva); err != nil {
-		return err
+		return fmt.Errorf("apuntar cita: validación fallida: %w", err)
 	}
 	l.citas = append(l.citas, nueva)
 	return nil
@@ -52,7 +66,7 @@ func (l *Libreta) Apuntar(matricula, nombreTipo string, inicio time.Time) error 
 func (l *Libreta) buscarTipo(nombre string) (TipoReparacion, error) {
 	tipo, ok := l.tipos[nombre]
 	if !ok {
-		return TipoReparacion{}, ErrTipoDesconocido
+		return TipoReparacion{}, ErrTipoDesconocido{Tipo: nombre}
 	}
 	return tipo, nil
 }
@@ -76,7 +90,7 @@ func validarMatricula(c Cita) error {
 
 func (l *Libreta) validarSinDuplicar(nueva Cita) error {
 	if slices.ContainsFunc(l.citas, nueva.mismaReserva) {
-		return ErrCitaDuplicada
+		return ErrCitaDuplicada{Matricula: nueva.matricula, Hora: nueva.inicio}
 	}
 	return nil
 }
