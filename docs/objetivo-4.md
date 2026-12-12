@@ -2,33 +2,26 @@
 
 ## Biblioteca de aserciones
 
-Una aserción compara el resultado obtenido con el esperado y da un mensaje cuando falla. La biblioteca estándar de Go no trae aserciones propias: se compara con `if` y `t.Errorf`.
-
-### Criterios
-
-Búsqueda: Investigar las herramientas de la biblioteca estándar de Go que permiten realizar aserciones en tests, especialmente para comparar errores, estructuras y fechas.
-
 ### Opciones
 
-Encontré testify, gomega, shoenig/test, quicktest, is, gotest.tools y alecthomas/assert. Todas son externas, por lo que ninguna se puede utilizar en el proyecto.
+- [testify](https://github.com/stretchr/testify): Biblioteca externa muy popular que proporciona aserciones sencillas y aserciones de estilo `require`. Es externa, por lo que no se puede utilizar.
+- [gomega](https://github.com/onsi/gomega): Biblioteca de aserciones utilizada habitualmente junto con Ginkgo. Es externa, por lo que no se puede utilizar.
+- [shoenig/test](https://github.com/shoenig/test): Alternativa moderna y ligera para aserciones en Go. Es externa, por lo que no se puede utilizar.
+- [quicktest](https://github.com/frankban/quicktest): Proporciona aserciones informativas con una sintaxis limpia. Es externa, por lo que no se puede utilizar.
+- [is](https://github.com/matryer/is): Una biblioteca de testing ligera y minimalista para Go. Es externa, por lo que no se puede utilizar.
+- [gotest.tools](https://github.com/gotestyourself/gotest.tools): Conjunto de paquetes para aumentar la biblioteca estándar. Es externa, por lo que no se puede utilizar.
+- [alecthomas/assert](https://github.com/alecthomas/assert): Proporciona aserciones sencillas con diferencias formateadas (`diff`). Es externa, por lo que no se puede utilizar.
 
-La biblioteca estándar hace las tres comparaciones: `errors.Is` para errores, `reflect.DeepEqual` para estructuras y el método `Equal` de `time.Time` para fechas, con `t.Errorf` para el mensaje.
+La biblioteca estándar cubre el análisis y comparación de estos elementos mediante:
+- `errors.Is` para la verificación de errores.
+- `reflect.DeepEqual` para la comparación profunda de estructuras.
+- El método `Equal` de `time.Time` para la validación precisa de fechas.
 
 ### Decisión
 
 No uso biblioteca de aserciones. Comparo con `errors.Is`, `reflect.DeepEqual` y el método `Equal` de `time.Time`, que cumplen los dos criterios.
 
 ## Marco de test
-
-Un marco de test permite organizar y ejecutar pruebas. Algunos también ofrecen mecanismos para preparar objetos compartidos entre tests, llamados fixtures. En Go lo trae la biblioteca estándar con `testing`, y hay marcos externos como testify/suite y ginkgo.
-
-### Criterios
-
-Búsqueda: marcos de test para Go, tanto los más usados como alternativas menos conocidas.
-
-Aceptación, hay que cumplir los dos:
-- No es una dependencia externa, por la misma razón que en las aserciones.
-- Agrupa tests en subtests y permite preparar los objetos necesarios para las pruebas. Mis tests usan tablas de casos con `t.Run` y funciones que crean el catálogo y la libreta de prueba.
 
 ### Opciones
 
@@ -41,19 +34,6 @@ Aceptación, hay que cumplir los dos:
 Uso `testing`, el único que cumple los dos criterios. No tiene `BeforeEach` ni `SetupTest`, así que llamo yo a las funciones de preparación al principio de cada test.
 
 ## Test runner
-
-Un test runner es el comando que busca los tests, los ejecuta y muestra el informe. En Go es `go test`, y hay otros que lo envuelven, como gotest, gotestsum y richgo. Ginkgo es dos cosas: la biblioteca que vimos como marco de test y su propio comando `ginkgo`. Aquí miro el comando.
-
-### Criterios
-
-Búsqueda: programas de línea de comandos que ejecutan los tests de Go y muestran el informe, tanto los más usados como alternativas menos conocidas.
-
-Aceptación, hay que cumplir los tres:
-- Mantenimiento: ha publicado una versión en los 12 meses anteriores al 4-12-2026, el día de la consulta.
-- Funciona con el directorio de fuentes en solo lectura, porque el objetivo 5 lo exige.
-- Informa de tests pasados y fallados, y de cobertura.
-
-Si más de uno cumple, elijo el que ya viene con Go, porque no añade ninguna herramienta que instalar ni mantener.
 
 ### Opciones
 
