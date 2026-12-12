@@ -56,7 +56,7 @@ Un mismo test por opción, ejecutado con un usuario sin permisos de escritura en
 
 ### Decisión
 
-Uso `go test -cover`. Cumple los tres criterios y viene con Go. gotest también cumple los tres criterios, pero es una herramienta más y no comprobé nada que go test no haga ya.
+Uso `go test` integrado de manera nativa junto con su opción de análisis `-cover`. Cumple plenamente los tres criterios de aceptación al ser la utilidad oficial del lenguaje, evitando dependencias e instalaciones adicionales en el entorno de desarrollo. gotest también cumple los tres criterios, pero es una herramienta más y no comprobé nada que go test no haga ya.
 
 ## Calidad de los tests
 
