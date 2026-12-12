@@ -58,15 +58,6 @@ Un mismo test por opción, ejecutado con un usuario sin permisos de escritura en
 
 Uso `go test` integrado de manera nativa junto con su opción de análisis `-cover`. Cumple plenamente los tres criterios de aceptación al ser la utilidad oficial del lenguaje, evitando dependencias e instalaciones adicionales en el entorno de desarrollo. gotest también cumple los tres criterios, pero es una herramienta más y no comprobé nada que go test no haga ya.
 
-## Calidad de los tests
-
-El enunciado pide seguir los principios F.I.R.S.T. y documentar cómo. Cada uno tiene una comprobación que pasa o falla, y la ejecuté sobre `internal/taller` el 4-12-2026.
-
-- Independientes: `go test -shuffle=on -count=10 ./...` pasa con los tests en orden aleatorio (`ok`, 0,048 s).
-- Repetibles: `go test -count=2 ./...` pasa, `grep` no encuentra `time.Now` ni `net/http` en el código y `git status` queda vacío.
-- Rápidos: el paquete tarda menos de 1 s con `go test -count=1 ./...`. Tarda 0,016 s.
-- Autovalidables: romper una regla a propósito hace fallar un test. Al cambiar `>=` por `>` en `libreta.go` (la regla de los tres elevadores) fallan cuatro casos de `TestApuntar` («tres citas a la vez», «tres citas empezadas antes y aún en curso», «tres citas que empiezan a mitad de la nueva» y «tres citas de la noche anterior»), y al restaurarlo pasan.
-
 ## Producto mínimo viable (PMV)
 
 El PMV es el Milestone 1: apuntar una cita cumpliendo todas las reglas de HU001, detectando el conflicto al organizar la cita y no cuando empieza la reparación.
