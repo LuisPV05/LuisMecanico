@@ -26,6 +26,6 @@ func (c Cita) ocupaElevadorEn(momento time.Time) bool {
 	return c.tipo.usaElevador && c.abarca(momento)
 }
 
-func (c Cita) mismaReserva(otra Cita) bool {
-	return c.matricula == otra.matricula && c.inicio.Equal(otra.inicio)
+func (c Cita) solapaMismoCoche(otra Cita) bool {
+	return c.matricula == otra.matricula && c.inicio.Before(otra.fin()) && otra.inicio.Before(c.fin())
 }
