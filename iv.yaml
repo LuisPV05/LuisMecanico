@@ -1,5 +1,6 @@
 lenguaje: Go
 entidad: internal/taller/libreta.go
+test: internal/taller/libreta_test.go
 automatizar:
   fichero: justfile
   orden: just
