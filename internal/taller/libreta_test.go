@@ -16,22 +16,11 @@ func abrirTaller(t *testing.T) *Libreta {
 	return libreta
 }
 
-func TestLibreta(t *testing.T) {
+func TestApuntar(t *testing.T) {
 	t.Parallel()
-	pruebas := map[string]func(*testing.T){
-		"gestionar apuntar citas": probarApuntar,
-	}
-	for nombre, probar := range pruebas {
-		t.Run(nombre, func(t *testing.T) {
-			t.Parallel()
-			probar(t)
-		})
-	}
-}
-
-func probarApuntar(t *testing.T) {
 	const mantenimiento = "Mantenimiento básico"
 	const bateria = "Reemplazo de la batería principal y comprobación del alternador"
+	desconocido := ErrTipoDesconocido{Tipo: "Lavado de coche"}
 	casos := []struct {
 		nombre, matricula, tipo string
 		previas                 int
@@ -40,11 +29,15 @@ func probarApuntar(t *testing.T) {
 	}{
 		{"libreta vacía", "9", mantenimiento, 0, fecha(23, 9, 0), fecha(23, 9, 0), nil},
 		{"matrícula vacía", "", mantenimiento, 0, fecha(23, 9, 0), fecha(23, 9, 0), ErrMatriculaVacia},
-		{"tipo desconocido", "9", "Lavado de coche", 0, fecha(23, 9, 0), fecha(23, 9, 0), ErrTipoDesconocido{}},
+		{"matrícula en blanco", "   ", mantenimiento, 0, fecha(23, 9, 0), fecha(23, 9, 0), ErrMatriculaVacia},
+		{"tipo desconocido", "9", "Lavado de coche", 0, fecha(23, 9, 0), fecha(23, 9, 0), desconocido},
 		{"domingo", "9", mantenimiento, 0, fecha(23, 9, 0), fecha(22, 10, 0), ErrDomingo},
 		{"un minuto antes de abrir", "9", mantenimiento, 0, fecha(23, 9, 0), fecha(23, 7, 59), ErrFueraDeHorario},
 		{"a la hora de cierre", "9", mantenimiento, 0, fecha(23, 9, 0), fecha(23, 21, 0), ErrFueraDeHorario},
-		{"mismo coche a la misma hora", "0", mantenimiento, 1, fecha(23, 9, 0), fecha(23, 9, 0), ErrCitaDuplicada{}},
+		{"mismo coche a la misma hora", "0", mantenimiento, 1, fecha(23, 9, 0), fecha(23, 9, 0), ErrCitaDuplicada{Matricula: "0", Hora: fecha(23, 9, 0)}},
+		{"mismo coche escrito con espacios", " 0 ", mantenimiento, 1, fecha(23, 9, 0), fecha(23, 9, 0), ErrCitaDuplicada{Matricula: "0", Hora: fecha(23, 9, 0)}},
+		{"mismo coche solapado", "0", mantenimiento, 1, fecha(23, 9, 0), fecha(23, 9, 15), ErrCitaDuplicada{Matricula: "0", Hora: fecha(23, 9, 15)}},
+		{"mismo coche justo al acabar", "0", mantenimiento, 1, fecha(23, 9, 0), fecha(23, 9, 45), nil},
 		{"otro coche, mismo tipo y hora", "9", mantenimiento, 1, fecha(23, 9, 0), fecha(23, 9, 0), nil},
 		{"dos citas a la vez", "9", mantenimiento, 2, fecha(23, 9, 0), fecha(23, 9, 0), nil},
 		{"tres citas a la vez", "9", mantenimiento, 3, fecha(23, 9, 0), fecha(23, 9, 0), ErrSinElevadorLibre},
@@ -64,9 +57,7 @@ func probarApuntar(t *testing.T) {
 				}
 			}
 			quieroCitas := len(taller.citas)
-
 			err := taller.Apuntar(c.matricula, c.tipo, c.inicio)
-
 			if !errors.Is(err, c.quiero) {
 				t.Errorf("error obtenido %v, quiero %v", err, c.quiero)
 			}
