@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"strconv"
 	"strings"
@@ -28,11 +29,29 @@ func leerFilas(ruta string) ([][]string, error) {
 
 	lector := csv.NewReader(fichero)
 	lector.FieldsPerRecord = -1
-	filas, err := lector.ReadAll()
+	_, err = lector.Read() 
+	if errors.Is(err, io.EOF) {
+		return nil, nil
+	}
 	if err != nil {
 		return nil, err
 	}
-	return filas[min(1, len(filas)):], nil
+
+	var filas [][]string
+	for {
+		fila, err := lector.Read()
+		if errors.Is(err, io.EOF) {
+			return filas, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+		linea, _ := lector.FieldPos(0)
+		for len(filas) < linea-2 {
+			filas = append(filas, nil)
+		}
+		filas = append(filas, fila)
+	}
 }
 
 func leerDuracion(texto string) (time.Duration, error) {
@@ -62,12 +81,15 @@ func convertirFila(fila []string) (TipoReparacion, error) {
 	if err != nil {
 		return TipoReparacion{}, ErrUsaElevadorInvalido
 	}
-	return TipoReparacion{nombre, duracion, usaElevador}, nil
+	return TipoReparacion{nombreEnCatalogo: nombre, duracion: duracion, usaElevador: usaElevador}, nil
 }
 
 func tiposDesdeFilas(filas [][]string) (map[string]TipoReparacion, error) {
 	tipos := make(map[string]TipoReparacion, len(filas))
 	for i, fila := range filas {
+		if fila == nil {
+			continue
+		}
 		tipo, err := convertirFila(fila)
 		if err != nil {
 			return nil, fmt.Errorf("línea %d: %w", i+2, err)
